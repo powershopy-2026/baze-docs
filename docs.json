@@ -95,11 +95,12 @@
                       "en/zmodelChat/zhipu/glm-4.7",
                       "en/zmodelChat/zhipu/glm-4.7-flash",
                       "en/zmodelChat/zhipu/glm-5",
+                       "en/zmodelChat/zhipu/glm-5-turbo",
                       "en/zmodelChat/zhipu/glm-5.1",
                       "en/zmodelChat/zhipu/glm-5.2",
                       "en/zmodelChat/zhipu/glm-5.3",
                       "en/zmodelChat/zhipu/glm-5.3-flash",
-                      "en/zmodelChat/zhipu/glm-5-turbo"
+                      "en/zmodelChat/zhipu/glm-5.4"
                     ]
                   }
                 ]
@@ -783,6 +784,13 @@
             "hidden": true,
             "pages": [
               "en/standalone/zmodelChat/zhipu/glm-5.3-flash"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelChat/zhipu/glm-5.4",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelChat/zhipu/glm-5.4"
             ]
           },
           {
@@ -1819,11 +1827,12 @@
                       "zh-Hans/zmodelChat/zhipu/glm-4.7",
                       "zh-Hans/zmodelChat/zhipu/glm-4.7-flash",
                       "zh-Hans/zmodelChat/zhipu/glm-5",
+                      "zh-Hans/zmodelChat/zhipu/glm-5-turbo",
                       "zh-Hans/zmodelChat/zhipu/glm-5.1",
                       "zh-Hans/zmodelChat/zhipu/glm-5.2",
                       "zh-Hans/zmodelChat/zhipu/glm-5.3",
                       "zh-Hans/zmodelChat/zhipu/glm-5.3-flash",
-                      "zh-Hans/zmodelChat/zhipu/glm-5-turbo"
+                      "zh-Hans/zmodelChat/zhipu/glm-5.4"
                     ]
                   }
                 ]
@@ -2514,6 +2523,13 @@
             "hidden": true,
             "pages": [
               "zh-Hans/standalone/zmodelChat/zhipu/glm-5.3-flash"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelChat/zhipu/glm-5.4",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelChat/zhipu/glm-5.4"
             ]
           },
           {
