@@ -47,7 +47,8 @@
                       "en/zmodelChat/minimax/miniMax-M2.7",
                       "en/zmodelChat/minimax/miniMax-M2.7-highspeed",
                       "en/zmodelChat/minimax/miniMax-M3",
-                      "en/zmodelChat/minimax/miniMax-M3.1-Flash"
+                      "en/zmodelChat/minimax/miniMax-M3.1-Flash",
+                      "en/zmodelChat/minimax/miniMax-M4"
                     ]
                   },
                   {
@@ -705,6 +706,13 @@
             "hidden": true,
             "pages": [
               "en/standalone/zmodelChat/minimax/miniMax-M3.1-Flash"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelChat/minimax/miniMax-M4",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelChat/minimax/miniMax-M4"
             ]
           },
           {
@@ -1763,7 +1771,8 @@
                       "zh-Hans/zmodelChat/minimax/miniMax-M2.7",
                       "zh-Hans/zmodelChat/minimax/miniMax-M2.7-highspeed",
                       "zh-Hans/zmodelChat/minimax/miniMax-M3",
-                      "zh-Hans/zmodelChat/minimax/miniMax-M3.1-Flash"
+                      "zh-Hans/zmodelChat/minimax/miniMax-M3.1-Flash",
+                      "zh-Hans/zmodelChat/minimax/miniMax-M4"
                     ]
                   },
                   {
@@ -2428,6 +2437,13 @@
             "hidden": true,
             "pages": [
               "zh-Hans/standalone/zmodelChat/minimax/miniMax-M3.1-Flash"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelChat/minimax/miniMax-M4",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelChat/minimax/miniMax-M4"
             ]
           },
           {
