@@ -3,7 +3,7 @@
   "info": {
     "title": "万相-图像生成与编辑2.7",
     "version": "1.0.0",
-    "description": "阿里云万相2.7图像生成与编辑能力文档。平台统一接口端点为 `/ali/api/v1/services/aigc/multimodal-generation/generation`。本文档描述了 `wan2.7-image-pro` 模型的图像生成与编辑调用契约：`input.messages[].content[]` 携带提示词和/或输入图像，`parameters` 控制分辨率、数量、思考模式、颜色主题、水印、随机种子等参数。",
+    "description": "阿里云万相2.7图像生成与编辑能力文档。平台统一接口端点为 `/ali/api/v1/services/aigc/multimodal-generation/generation`。本文档描述了 `wan2.7-image-pro`、`wan2.7-image` 模型的图像生成与编辑调用契约：`input.messages[].content[]` 携带提示词和/或输入图像，`parameters` 控制分辨率、数量、思考模式、颜色主题、水印、随机种子等参数。",
     "license": {
       "name": "Project License",
       "url": "https://github.com/QuantumNous/new-api/blob/main/LICENSE"
@@ -255,9 +255,10 @@
           "model": {
             "type": "string",
             "enum": [
-              "wan2.7-image-pro"
+              "wan2.7-image-pro",
+              "wan2.7-image"
             ],
-            "description": "模型名称。可选值：`wan2.7-image-pro`。"
+            "description": "模型名称。可选值：`wan2.7-image-pro`、`wan2.7-image`。"
           },
           "input": {
             "$ref": "#/components/schemas/WanImageInput"
@@ -347,7 +348,7 @@
           },
           "size": {
             "type": "string",
-            "description": "关于输出图片分辨率参数，支持以下两种方式，不可混用：\n\n**方式一：指定输出图片的分辨率（推荐）**\n支持 1K、2K（默认）、4K 三种规格。\n- 文生图（无图片输入，非组图生成）：支持 1K、2K、4K。\n- 其他场景：支持 1K、2K。\n- 各规格总像素：1K：1024×1024、2K：2048×2048、4K：4096×4096。\n- 当有图片输入时：输出宽高比与输入图像（多图输入时为最后一张）一致，并缩放到选定分辨率。\n- 当没有图片输入时：输出为正方形。\n\n**方式二：指定生成图像的宽高像素值**\n格式：`{width}*{height}`，例如 `1024*768`。\n- 文生图：总像素在 [768×768, 4096×4096] 之间，宽高比范围 [1:8, 8:1]。\n- 其他场景：总像素在 [768×768, 2048×2048] 之间，宽高比范围 [1:8, 8:1]。\n\n注意：输出图片的像素值可能和指定像素值存在微小差异。",
+            "description": "关于输出图片分辨率参数，支持以下两种方式，不可混用：\n\n**方式一：指定输出图片的分辨率（推荐）**\n`wan2.7-image-pro` 支持 1K、2K（默认）、4K；`wan2.7-image` 仅支持 1K、2K。\n- 4K 仅在 `wan2.7-image-pro` 的文生图场景（无图片输入且非组图生成）可用。\n- 其他场景：支持 1K、2K。\n- 各规格总像素：1K：1024×1024、2K：2048×2048、4K：4096×4096。\n- 当有图片输入时：输出宽高比与输入图像（多图输入时为最后一张）一致，并缩放到选定分辨率。\n- 当没有图片输入时：输出为正方形。\n\n**方式二：指定生成图像的宽高像素值**\n格式：`{width}*{height}`，例如 `1024*768`。\n- `wan2.7-image-pro` 文生图：总像素在 [768×768, 4096×4096] 之间，宽高比范围 [1:8, 8:1]。\n- 其他场景：总像素在 [768×768, 2048×2048] 之间，宽高比范围 [1:8, 8:1]。\n\n注意：输出图片的像素值可能和指定像素值存在微小差异。",
             "x-options": [
               {
                 "label": "1K",
