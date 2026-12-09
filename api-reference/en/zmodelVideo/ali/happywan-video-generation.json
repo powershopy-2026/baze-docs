@@ -556,10 +556,9 @@
             "type": "string",
             "enum": [
               "happywan",
-              "happywan-prime",
-              "happywan-prime-us"
+              "happywan-prime"
             ],
-            "description": "Model name. Possible values:\n- `happywan`: Standard edition.\n- `happywan-prime`: Prime edition with faster task completion and the same capabilities as the standard edition.\n- `happywan-prime-us`: Prime edition with faster task completion and the same capabilities as the standard edition."
+            "description": "Model name. Possible values:\n- `happywan`: Standard edition.\n- `happywan-prime`: Prime edition with faster task completion and the same capabilities as the standard edition."
           },
           "prompt": {
             "type": "string",
@@ -616,7 +615,7 @@
           },
           "seconds": {
             "type": "string",
-            "description": "**Important**\n`seconds` directly affects billing. Confirm model pricing before calling.\n\nDuration of the generated video in seconds. Defaults to `-1`.\n\n- When passing a specific number of seconds: use an integer in [2, 45].\n- When passing `-1`: smart duration mode. The model determines the duration from `prompt` and media assets, also within [2, 45] seconds.\n\nVideo editing tasks require `seconds` to be `-1`. Edited output may have a non-integer duration and may be slightly shorter than the input video, with an error of about 0.2 seconds.",
+            "description": "**Important**\n`seconds` directly affects billing. Confirm model pricing before calling.\n\nDuration of the generated video in seconds. Defaults to `-1`.\n\n- When passing a specific number of seconds: use an integer in [2, 45].\n- When passing `-1`: smart duration mode. The model determines the duration from `prompt` and media assets, also within [2, 45] seconds.\n\n**Duration rules by task type:**\n- **Video editing**: `seconds` must be `-1`. The output may have a non-integer duration and may be slightly shorter than the input video, with an error of about 0.2 seconds.\n- **One-way extension (forward or backward)**: the output is the extended segment, and `seconds` specifies the duration of the extended segment. Both the input video and the extended output segment are billed.\n- **Two-way extension (forward and backward)**: the output is the complete segment, and `seconds` specifies the total duration of the extended segment plus the input video segment. Both the input video and the complete output segment are billed.",
             "default": "-1",
             "enum": [
               "-1",
