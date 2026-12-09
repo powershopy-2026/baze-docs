@@ -233,6 +233,7 @@
                       "en/zmodelVideo/ali/happyhorse-1.1-i2v",
                       "en/zmodelVideo/ali/happyhorse-1.1-r2v",
                       "en/zmodelVideo/ali/wan3.0-video-generation",
+                      "en/zmodelVideo/ali/happywan-video-generation",
                       "en/zmodelVideo/ali/task-query",
                       {
                         "group": "Alibaba Native Passthrough",
@@ -1167,6 +1168,13 @@
             ]
           },
           {
+            "tab": "standalone:zmodelVideo/ali/happywan-video-generation",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/ali/happywan-video-generation"
+            ]
+          },
+          {
             "tab": "standalone:zmodelVideo/byteplus/cancel-delete-video-task",
             "hidden": true,
             "pages": [
@@ -1962,6 +1970,7 @@
                       "zh-Hans/zmodelVideo/ali/wan2.7-i2v-first-last-frame",
                       "zh-Hans/zmodelVideo/ali/wan2.7-i2v-video-continuation",
                       "zh-Hans/zmodelVideo/ali/wan3.0-video-generation",
+                      "zh-Hans/zmodelVideo/ali/happywan-video-generation",
                       {
                         "group": "原生透传",
                         "pages": [
@@ -2882,6 +2891,13 @@
             "hidden": true,
             "pages": [
               "zh-Hans/standalone/zmodelVideo/ali/wan3.0-video-generation"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/ali/happywan-video-generation",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/ali/happywan-video-generation"
             ]
           },
           {

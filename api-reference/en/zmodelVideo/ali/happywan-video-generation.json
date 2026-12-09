@@ -1,0 +1,906 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "HappyWan Video Generation",
+    "version": "1.0.0",
+    "description": "Alibaba Cloud HappyWan (happywan) is an all-in-one video generation model. It supports text-to-video, image-to-video (first frame, last frame, first and last frames), reference-to-video, video editing, and video extension. Videos can be up to 45 seconds long, the default output frame rate is 24 fps, and up to 70 reference inputs are supported, including 50 images, 10 videos, and 10 audio clips. The unified endpoint is `/v1/videos`.",
+    "license": {
+      "name": "Project License",
+      "url": "https://github.com/QuantumNous/new-api/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://baze-api.powerbuyin.top",
+      "description": "baze platform API server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "HappyWan Video",
+      "description": "Alibaba Cloud HappyWan all-in-one video generation capability"
+    }
+  ],
+  "paths": {
+    "/v1/videos": {
+      "post": {
+        "summary": "Create a HappyWan video generation task",
+        "description": "Submits an asynchronous HappyWan video generation task. Supports text-to-video, image-to-video (first frame, last frame, first and last frames), reference-to-video, video editing, and video extension.\n\nThis capability uses a top-level `media` array for multimodal input. Different capabilities are enabled through different `media.type` combinations:\n- **Text-to-video**: pass only `prompt`, no `media`, with `reference_task_type` set to `auto`.\n- **First-frame-to-video**: pass a `first_frame` media item with `reference_task_type` set to `auto`.\n- **Last-frame-to-video**: pass a `last_frame` media item with `reference_task_type` set to `auto`.\n- **First-and-last-frame-to-video**: pass both `first_frame` and `last_frame` media items with `reference_task_type` set to `auto`.\n- **Reference-to-video**: pass `reference_image`, `reference_video`, or `reference_audio` media items with `reference_task_type` set to `reference`.\n- **Video editing**: pass the source video as a `reference_video` media item with `reference_task_type` set to `edit`.\n- **Video extension**: pass the original video as a `reference_video` media item with `reference_task_type` set to `extend`.\n\nNote: `first_frame` / `last_frame` are mutually exclusive with `reference_image` / `reference_video` / `reference_audio` and cannot be mixed in the same request.\n\nAfter submitting the task, query its status with `GET /v1/videos/{task_id}`.",
+        "operationId": "aliHappyWanVideoGenerationCreate",
+        "x-capability": "video_generation",
+        "tags": [
+          "HappyWan Video"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HappyWanVideoGenerationRequest"
+              },
+              "examples": {
+                "Text-to-video": {
+                  "summary": "Text-to-video",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "A kitten running on a rooftop under the moonlight, neon lights flickering in the distance, cinematic quality, smooth camera movement.",
+                    "reference_task_type": "auto",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "5",
+                    "generate_audio": true
+                  }
+                },
+                "First-frame-to-video": {
+                  "summary": "First-frame-to-video",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "The sun has just risen. A small pumpkin covered with dew in a pumpkin patch slowly cracks open, golden light shining through the crack.",
+                    "media": [
+                      {
+                        "type": "first_frame",
+                        "url": "https://example.com/assets/opening-frame.png"
+                      }
+                    ],
+                    "reference_task_type": "auto",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "5",
+                    "generate_audio": true
+                  }
+                },
+                "Last-frame-to-video": {
+                  "summary": "Last-frame-to-video",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "After the pumpkin cracks open, a little rabbit appears in the center of the pumpkin as the camera slowly pushes in.",
+                    "media": [
+                      {
+                        "type": "last_frame",
+                        "url": "https://example.com/assets/ending-frame.png"
+                      }
+                    ],
+                    "reference_task_type": "auto",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "5",
+                    "generate_audio": true
+                  }
+                },
+                "First-and-last-frame-to-video": {
+                  "summary": "First-and-last-frame-to-video",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "Transition smoothly from the first frame to the last frame: the small pumpkin cracks open in golden light, and a little rabbit appears in the center.",
+                    "media": [
+                      {
+                        "type": "first_frame",
+                        "url": "https://example.com/assets/opening-frame.png"
+                      },
+                      {
+                        "type": "last_frame",
+                        "url": "https://example.com/assets/ending-frame.png"
+                      }
+                    ],
+                    "reference_task_type": "auto",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "5",
+                    "generate_audio": true
+                  }
+                },
+                "Reference-to-video": {
+                  "summary": "Reference-to-video",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "Video 1 holds Image 2 and plays a gentle country folk song on the chair in Image 3, saying: \"The sunshine is so nice today.\" Image 1 walks past Video 1 holding Image 2 and places it on the table next to Video 1.",
+                    "media": [
+                      {
+                        "type": "reference_image",
+                        "url": "https://example.com/assets/character.png"
+                      },
+                      {
+                        "type": "reference_image",
+                        "url": "https://example.com/assets/object.png"
+                      },
+                      {
+                        "type": "reference_image",
+                        "url": "https://example.com/assets/chair.png"
+                      },
+                      {
+                        "type": "reference_video",
+                        "url": "https://example.com/assets/role.mp4"
+                      }
+                    ],
+                    "reference_task_type": "reference",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "5",
+                    "generate_audio": true
+                  }
+                },
+                "Video editing": {
+                  "summary": "Video editing",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "Convert the entire scene to a claymation style.",
+                    "media": [
+                      {
+                        "type": "reference_video",
+                        "url": "https://example.com/assets/source-video.mp4"
+                      }
+                    ],
+                    "reference_task_type": "edit",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "-1",
+                    "generate_audio": true
+                  }
+                },
+                "Video extension": {
+                  "summary": "Video extension",
+                  "value": {
+                    "model": "happywan-prime",
+                    "prompt": "Extend Video 1 forward: the baker serves the glazed bread, puts the brush aside, and the camera follows the baker to the oven in the back for baking.",
+                    "media": [
+                      {
+                        "type": "reference_video",
+                        "url": "https://example.com/assets/video-to-extend.mp4"
+                      }
+                    ],
+                    "reference_task_type": "extend",
+                    "size": "720P",
+                    "ratio": "adaptive",
+                    "seconds": "-1",
+                    "generate_audio": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Submitted successfully. Returns the unified video task object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoTaskResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalid_request": {
+                    "summary": "Invalid parameters",
+                    "value": {
+                      "error": {
+                        "message": "The request body is malformed or a field value is invalid",
+                        "type": "invalid_request_error",
+                        "code": "bad_request_body",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed, for example because no token was provided or the token is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "Unauthorized",
+                    "value": {
+                      "error": {
+                        "message": "Invalid token",
+                        "type": "api_error",
+                        "code": "access_denied",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "request_too_large": {
+                    "summary": "Request body too large",
+                    "value": {
+                      "error": {
+                        "message": "Request body too large. Reduce the input and try again",
+                        "type": "api_error",
+                        "code": "read_request_body_failed",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached or account quota exhausted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "quota_exceeded": {
+                    "summary": "Insufficient quota or rate limited",
+                    "value": {
+                      "error": {
+                        "message": "Insufficient account quota. Try again later",
+                        "type": "api_error",
+                        "code": "insufficient_user_quota",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while processing the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "Internal processing failure",
+                    "value": {
+                      "error": {
+                        "message": "Internal service error. Try again later",
+                        "type": "api_error",
+                        "code": "gen_relay_info_failed",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The upstream service returned an abnormal response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "bad_gateway": {
+                    "summary": "Abnormal upstream response",
+                    "value": {
+                      "error": {
+                        "message": "The upstream service returned an invalid response",
+                        "type": "api_error",
+                        "code": "bad_response_status_code",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The upstream service is unavailable, or no channel is currently available for the model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "service_unavailable": {
+                    "summary": "Service unavailable",
+                    "value": {
+                      "error": {
+                        "message": "No channel is currently available for this model. Try again later",
+                        "type": "api_error",
+                        "code": "get_channel_failed",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/videos/{task_id}": {
+      "get": {
+        "summary": "Query HappyWan video generation task status",
+        "description": "Queries the status and result of a HappyWan video generation task by task ID.\n\nTask status flow: queued → in_progress → completed / failed.\n\nVideo generation takes several minutes. We recommend polling with a reasonable interval, such as 15 seconds. Result URLs are valid for 24 hours, so download the results promptly.",
+        "operationId": "aliHappyWanVideoGenerationQuery",
+        "tags": [
+          "HappyWan Video"
+        ],
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Video generation task ID."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Query succeeded. Returns the task status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoTaskQueryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed, for example because no token was provided or the token is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "Unauthorized",
+                    "value": {
+                      "error": {
+                        "message": "Invalid token",
+                        "type": "api_error",
+                        "code": "access_denied",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The task does not exist or has expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "Task not found",
+                    "value": {
+                      "error": {
+                        "message": "The task does not exist or has expired",
+                        "type": "api_error",
+                        "code": "task_not_found",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit reached or account quota exhausted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "quota_exceeded": {
+                    "summary": "Insufficient quota or rate limited",
+                    "value": {
+                      "error": {
+                        "message": "Insufficient account quota. Try again later",
+                        "type": "api_error",
+                        "code": "insufficient_user_quota",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while processing the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "Internal processing failure",
+                    "value": {
+                      "error": {
+                        "message": "Internal service error. Try again later",
+                        "type": "api_error",
+                        "code": "gen_relay_info_failed",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The upstream service returned an abnormal response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "bad_gateway": {
+                    "summary": "Abnormal upstream response",
+                    "value": {
+                      "error": {
+                        "message": "The upstream service returned an invalid response",
+                        "type": "api_error",
+                        "code": "bad_response_status_code",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The upstream service is unavailable, or no channel is currently available for the model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "service_unavailable": {
+                    "summary": "Service unavailable",
+                    "value": {
+                      "error": {
+                        "message": "No channel is currently available for this model. Try again later",
+                        "type": "api_error",
+                        "code": "get_channel_failed",
+                        "param": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Pass `Authorization: Bearer <token>` in the request header."
+      }
+    },
+    "schemas": {
+      "HappyWanVideoGenerationRequest": {
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "happywan",
+              "happywan-prime",
+              "happywan-prime-us"
+            ],
+            "description": "Model name. Possible values:\n- `happywan`: Standard edition.\n- `happywan-prime`: Prime edition with faster task completion and the same capabilities as the standard edition.\n- `happywan-prime-us`: Prime edition with faster task completion and the same capabilities as the standard edition."
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 25000,
+            "description": "Text prompt describing the video you want to generate. `prompt` or `media` is required.\n\nChinese and English are supported. Up to 25,000 characters; each Chinese character or letter counts as one character, and excess content is truncated.\n\nIn all-in-one reference mode, use \"Image 1\", \"Video 1\", \"Audio 1\", and so on to refer to media items in the corresponding order in `media`."
+          },
+          "media": {
+            "type": "array",
+            "description": "Array of media assets. Supports image, video, and audio inputs. `prompt` or `media` is required.\n\nEach element is a media object with `type` and `url` fields.\n\n- For reference-to-video, array order defines reference numbering in the prompt, counted separately per media type:\n- The 1st `reference_image` is **Image 1**, the 2nd is **Image 2**, and so on.\n- The 1st `reference_video` is **Video 1**, the 2nd is **Video 2**, and so on.\n- The 1st `reference_audio` is **Audio 1**, the 2nd is **Audio 2**, and so on.\n\n**Important**: `first_frame` / `last_frame` are mutually exclusive with `reference_image` / `reference_video` / `reference_audio` and cannot be mixed in the same request.",
+            "items": {
+              "$ref": "#/components/schemas/HappyWanMediaInput"
+            }
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "480P",
+              "720P",
+              "1080P"
+            ],
+            "description": "**Important**\n`size` directly affects billing. Confirm model pricing before calling.\n\nResolution tier of the generated video. Defaults to `1080P`.",
+            "default": "1080P"
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ],
+            "description": "Aspect ratio of the generated video. Defaults to `adaptive`, which automatically recommends a suitable aspect ratio based on the input media and intent.\n\nPossible values:\n- `adaptive` (default): Adaptive aspect ratio.\n- `21:9`\n- `16:9`\n- `4:3`\n- `1:1`\n- `3:4`\n- `9:16`\n\nVideo editing and video extension tasks require `adaptive`.",
+            "default": "adaptive",
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "reference_task_type",
+                    "operator": "in",
+                    "value": [
+                      "edit",
+                      "extend"
+                    ]
+                  },
+                  "set_options": [
+                    "adaptive"
+                  ]
+                }
+              ]
+            }
+          },
+          "seconds": {
+            "type": "string",
+            "description": "**Important**\n`seconds` directly affects billing. Confirm model pricing before calling.\n\nDuration of the generated video in seconds. Defaults to `-1`.\n\n- When passing a specific number of seconds: use an integer in [2, 45].\n- When passing `-1`: smart duration mode. The model determines the duration from `prompt` and media assets, also within [2, 45] seconds.\n\nVideo editing tasks require `seconds` to be `-1`. Edited output may have a non-integer duration and may be slightly shorter than the input video, with an error of about 0.2 seconds.",
+            "default": "-1",
+            "enum": [
+              "-1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "31",
+              "32",
+              "33",
+              "34",
+              "35",
+              "36",
+              "37",
+              "38",
+              "39",
+              "40",
+              "41",
+              "42",
+              "43",
+              "44",
+              "45"
+            ],
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "reference_task_type",
+                    "operator": "eq",
+                    "value": "edit"
+                  },
+                  "set_options": [
+                    "-1"
+                  ]
+                }
+              ]
+            }
+          },
+          "reference_task_type": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "reference",
+              "edit",
+              "extend"
+            ],
+            "default": "auto",
+            "description": "Task type for video generation.\n- `auto` (default): The model determines the task type from the input media. Text-to-video and image-to-video tasks must use `auto`.\n- `reference`: Reference-to-video task. No special restrictions on `ratio` or `seconds`.\n- `edit`: Video editing task. `ratio` must be `adaptive` and `seconds` must be `-1`.\n- `extend`: Video extension task. `ratio` must be `adaptive`; only video input is allowed, and `media.type` must be `reference_video`."
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "description": "Whether the output video includes audio.\n- `true` (default): The output video includes sound.\n- `false`: The output video has no audio track.\n\nAudio on or off is priced the same.",
+            "default": true
+          },
+          "return_last_frame": {
+            "type": "boolean",
+            "description": "Whether to return the last frame of the generated video.\n- `false` (default): Does not return the last frame.\n- `true`: Returns a JPEG last frame with the same pixel dimensions as the generated video and no watermark.",
+            "default": false
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "mp4",
+              "mov"
+            ],
+            "description": "Output video format.\n- `mp4` (default)\n- `mov`",
+            "default": "mp4"
+          },
+          "watermark": {
+            "type": "boolean",
+            "description": "Whether to add a watermark.\n- `false` (default): No watermark.\n- `true`: Adds a watermark.",
+            "default": false
+          }
+        }
+      },
+      "HappyWanMediaInput": {
+        "type": "object",
+        "required": [
+          "type",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "first_frame",
+              "last_frame",
+              "reference_image",
+              "reference_video",
+              "reference_audio"
+            ],
+            "description": "Media asset type. Possible values:\n\n- `first_frame`: First-frame image. At most 1; strictly used as the first frame of the video.\n- `last_frame`: Last-frame image. At most 1; strictly used as the last frame of the video.\n- `reference_image`: Reference image. At most 50.\n- `reference_video`: Reference video. At most 10 clips, 45 seconds total.\n- `reference_audio`: Reference audio. At most 10 clips, 45 seconds total.\n\nVideo editing and video extension tasks require `reference_video`.\n\n**Important**: `first_frame` / `last_frame` are mutually exclusive with `reference_image` / `reference_video` / `reference_audio` and cannot be mixed in the same request."
+          },
+          "url": {
+            "type": "string",
+            "description": "Media asset URL or Base64-encoded data.\n\n**Images (type=first_frame / last_frame / reference_image):**\nImage URL or Base64-encoded data. Formats: JPEG, JPG, PNG (transparent images not recommended), BMP, WEBP, HEIC, HEIF, TIFF, GIF; when a GIF is used as a first or last frame, only its first frame is used. Resolution: each side in [240, 8000] pixels; aspect ratio no more than 8:1; file size no more than 30 MB. Do not use Base64 for large files.\n\n**Videos (type=reference_video):**\nReference video URL. Formats: mp4, mov; for mp4, video codecs are H.264/AVC and H.265/HEVC, and audio codecs are AAC and MP3; for mov, video codecs are H.264/AVC and H.265/HEVC, and audio codecs are AAC, MP3, and PCM. Each clip [2, 45] seconds, 45 seconds total; frame rate [24, 60] fps, VFR videos supported with an average frame rate within [24, 60]; resolution each side in [240, 4096] pixels; aspect ratio no more than 8:1; file size no more than 200 MB.\n\n**Audio (type=reference_audio):**\nAudio URL or Base64-encoded data. Formats: wav, mp3. Each clip [2, 45] seconds, 45 seconds total; file size no more than 15 MB.\n\nSupported input formats:\n1. Public URL: HTTP or HTTPS. Example: `https://xxx/xxx.png`.\n2. Base64 (images and audio only): format `data:{MIME_type};base64,{base64_data}`. Example: `data:image/png;base64,GDU7MtCZzEbTbmRZ......` (excerpt only)."
+          }
+        }
+      },
+      "VideoTaskResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique task identifier."
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Task ID (same as id)."
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model name used."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed",
+              "unknown"
+            ],
+            "description": "Task status."
+          },
+          "progress": {
+            "type": "integer",
+            "description": "Task progress (percentage)."
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Creation time as a Unix timestamp in seconds."
+          }
+        }
+      },
+      "VideoTaskQueryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string",
+            "example": "video"
+          },
+          "model": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed",
+              "failed",
+              "unknown"
+            ],
+            "description": "Task status."
+          },
+          "progress": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Completion time as a Unix timestamp in seconds. Returned only on success."
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Download URL of the generated video. Valid for 24 hours; save it promptly. Returned only when status is completed."
+          },
+          "last_frame_url": {
+            "type": "string",
+            "description": "Download URL of the generated last-frame image (JPEG). Returned only when the task succeeds and `return_last_frame` is `true`. Valid for 24 hours; save it promptly.",
+            "x-valid-when": {
+              "return_last_frame": [
+                true
+              ]
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Detailed task metadata.",
+            "properties": {
+              "orig_prompt": {
+                "type": "string",
+                "description": "Original input prompt."
+              },
+              "video_duration": {
+                "type": "number",
+                "format": "float",
+                "description": "Output video duration in seconds."
+              },
+              "input_video_duration": {
+                "type": "number",
+                "format": "float",
+                "description": "Input video duration in seconds. `0.0` when there is no video input."
+              },
+              "output_video_duration": {
+                "type": "number",
+                "format": "float",
+                "description": "Output video duration in seconds."
+              },
+              "fps": {
+                "type": "integer",
+                "description": "Frame rate of the generated video. Defaults to 24."
+              },
+              "SR": {
+                "type": "integer",
+                "description": "Resolution of the generated video."
+              },
+              "ratio": {
+                "type": "string",
+                "description": "Aspect ratio of the generated video."
+              },
+              "output_format": {
+                "type": "string",
+                "enum": [
+                  "mp4",
+                  "mov"
+                ],
+                "description": "Format of the generated video, as specified in the request. Defaults to `mp4`."
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "description": "Error type, such as `invalid_request_error`, `api_error`, or an upstream-compatible error type."
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
