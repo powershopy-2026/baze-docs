@@ -3,7 +3,7 @@
   "info": {
     "title": "Kling 4.5 Preview 视频生成任务 - 查询任务",
     "version": "1.0.0",
-    "description": "通过 `/kling/tasks` 查询 Kling 4.5 Preview 视频生成任务状态，适用于文生视频与图生视频任务。支持按系统任务 ID 或自定义任务 ID 批量查询。注意：平台暂时不对接主体（`element`）和音色（`voice`）相关能力，任务结果暂不会返回相应类型。"
+    "description": "通过 `/kling/tasks` 查询 Kling 4.5 Preview 视频生成任务状态，适用于文生视频与图生视频任务。支持按系统任务 ID 或自定义任务 ID 批量查询，两者不可同时传入。注意：平台暂时不对接主体（`element`）和音色（`voice`）相关能力，任务结果暂不会返回相应类型；草稿转成片（480p 草稿转 1080P 成片）能力平台暂未开放。"
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/kling/tasks": {
       "get": {
         "summary": "查询 Kling 4.5 Preview 视频任务",
-        "description": "通过 `/kling/tasks` 查询 Kling 4.5 Preview 视频生成任务状态，适用于文生视频与图生视频任务。当前接口仅支持查询非实时/异步任务。注意：平台暂时不对接主体（`element`）和音色（`voice`）相关能力，任务结果暂不会返回相应类型。",
+        "description": "通过 `/kling/tasks` 查询 Kling 4.5 Preview 视频生成任务状态，适用于文生视频与图生视频任务。当前接口仅支持查询非实时/异步任务。`task_ids` 与 `external_task_ids` 只能选择一种传入。注意：平台暂时不对接主体（`element`）和音色（`voice`）相关能力，任务结果暂不会返回相应类型；草稿转成片（480p 草稿转 1080P 成片）能力平台暂未开放。",
         "operationId": "getKling45PreviewVideoTasks",
         "tags": [
           "Kling"
@@ -46,19 +46,21 @@
             "name": "task_ids",
             "in": "query",
             "required": false,
-            "description": "需要查询的系统定义任务 ID。与 `external_task_ids` 至少且只能选择一种，不可同时使用。支持批量查询，多个 ID 用英文逗号分隔。",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "893605946402811985",
+            "description": "需要查询的系统定义任务 ID，通过 URL 查询参数传入。与 `external_task_ids` 只能选择一种传入，同时传入会返回错误。支持批量查询，多个 ID 用英文逗号分隔。"
           },
           {
             "name": "external_task_ids",
             "in": "query",
             "required": false,
-            "description": "需要查询的自定义任务 ID。与 `task_ids` 至少且只能选择一种，不可同时使用。支持批量查询，多个 ID 用英文逗号分隔。",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "i2v_v45_three_frames_1013",
+            "description": "需要查询的自定义任务 ID，通过 URL 查询参数传入。与 `task_ids` 只能选择一种传入，同时传入会返回错误。支持批量查询，多个 ID 用英文逗号分隔。"
           }
         ],
         "responses": {
@@ -94,7 +96,8 @@
                             }
                           ],
                           "usage": {
-                            "output_duration": 10
+                            "input_duration": "0",
+                            "output_duration": "10"
                           }
                         }
                       ]
@@ -133,7 +136,7 @@
           },
           "id": {
             "type": "string",
-            "description": "结果 ID，由系统生成（视频、音频、音色、主体类型返回）。"
+            "description": "结果 ID，由系统生成（视频、音频、音色、主体类型返回）。\n- 当视频分辨率为 480p 时，该 ID 为草稿 ID，可用于生成 1080P 成片；平台暂未开放该转换接口"
           },
           "url": {
             "type": "string",
@@ -145,7 +148,12 @@
           },
           "duration": {
             "type": "string",
-            "description": "生成视频的时长，单位秒。仅在结果为视频时返回。"
+            "description": "生成视频文件的实际时长，单位秒。计费时长请以 `usage.output_duration` 为准。"
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "将 480p 草稿转为成片的截止时间，Unix 毫秒时间戳。仅在 480p 草稿结果中返回；平台暂未开放该转换接口。"
           },
           "group_id": {
             "type": "string",
@@ -190,18 +198,22 @@
           },
           "outputs": {
             "type": "array",
-            "description": "任务生成结果列表。",
+            "description": "任务生成结果列表，返回字段随内容类型不同而不同。",
             "items": {
               "$ref": "#/components/schemas/TaskOutput"
             }
           },
           "usage": {
             "type": "object",
-            "description": "任务用量信息。",
+            "description": "任务用量信息。仅在任务结束且用量信息可用时返回，否则不返回该字段。",
             "properties": {
+              "input_duration": {
+                "type": "string",
+                "description": "输入视频总时长，单位秒。Kling 4.5 Preview 文生视频与图生视频任务没有视频输入，该值为 `0`。"
+              },
               "output_duration": {
-                "type": "integer",
-                "description": "最终采用的目标时长，单位秒。视频生成任务的计费时长以该值为准。"
+                "type": "string",
+                "description": "用于计费的输出视频时长，单位秒。\n- Kling 4.5 Preview：传入 `settings.duration` 时以该值为准；未传入时采用提示词中明确要求的整秒时长；两者都没有时默认 30 秒。"
               }
             }
           },
@@ -248,7 +260,11 @@
           },
           "list_price": {
             "type": "string",
-            "description": "额度扣减刊例价，仅存在于消耗额度场景（charge_type=cash）。"
+            "description": "额度扣减刊例价，仅存在于消耗额度场景（charge_type=cash）。若有限时优惠，该字段为限时优惠刊例价。"
+          },
+          "list_price_original": {
+            "type": "string",
+            "description": "原始刊例价，消耗额度与消耗资源包场景均会返回。"
           }
         }
       },

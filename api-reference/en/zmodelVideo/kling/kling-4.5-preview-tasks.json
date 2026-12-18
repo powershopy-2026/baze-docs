@@ -3,7 +3,7 @@
   "info": {
     "title": "Kling 4.5 Preview Video Generation Task - Query Task",
     "version": "1.0.0",
-    "description": "Query Kling 4.5 Preview video generation task status via `/kling/tasks`, covering text-to-video and image-to-video tasks. Supports batch queries by system task ID or custom task ID. Note: The platform does not yet integrate elements (`element`) or voices (`voice`); task results do not return these types yet."
+    "description": "Query Kling 4.5 Preview video generation task status via `/kling/tasks`, covering text-to-video and image-to-video tasks. Supports batch queries by system task ID or custom task ID. `task_ids` and `external_task_ids` cannot be used together. Note: The platform does not yet integrate elements (`element`) or voices (`voice`); task results do not return these types yet, and the draft-to-video (480p draft to 1080P final cut) capability is not exposed yet."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/kling/tasks": {
       "get": {
         "summary": "Query Kling 4.5 Preview Video Task",
-        "description": "Query Kling 4.5 Preview video generation task status via `/kling/tasks`, covering text-to-video and image-to-video tasks. This API only supports non-realtime/asynchronous tasks. Note: The platform does not yet integrate elements (`element`) or voices (`voice`); task results do not return these types yet.",
+        "description": "Query Kling 4.5 Preview video generation task status via `/kling/tasks`, covering text-to-video and image-to-video tasks. This API only supports non-realtime/asynchronous tasks. Pass either `task_ids` or `external_task_ids`, not both. Note: The platform does not yet integrate elements (`element`) or voices (`voice`); task results do not return these types yet, and the draft-to-video (480p draft to 1080P final cut) capability is not exposed yet.",
         "operationId": "getKling45PreviewVideoTasks",
         "tags": [
           "Kling"
@@ -46,19 +46,21 @@
             "name": "task_ids",
             "in": "query",
             "required": false,
-            "description": "System-defined task IDs to query. Use exactly one of `task_ids` or `external_task_ids`. Supports batch queries; separate multiple IDs with commas.",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "893605946402811985",
+            "description": "System-defined task IDs to query, passed in the query string. Use exactly one of `task_ids` or `external_task_ids`; passing both returns an error. Supports batch queries; separate multiple IDs with commas."
           },
           {
             "name": "external_task_ids",
             "in": "query",
             "required": false,
-            "description": "Custom task IDs to query. Use exactly one of `task_ids` or `external_task_ids`. Supports batch queries; separate multiple IDs with commas.",
             "schema": {
               "type": "string"
-            }
+            },
+            "example": "i2v_v45_three_frames_1013",
+            "description": "Custom task IDs to query, passed in the query string. Use exactly one of `task_ids` or `external_task_ids`; passing both returns an error. Supports batch queries; separate multiple IDs with commas."
           }
         ],
         "responses": {
@@ -94,7 +96,8 @@
                             }
                           ],
                           "usage": {
-                            "output_duration": 10
+                            "input_duration": "0",
+                            "output_duration": "10"
                           }
                         }
                       ]
@@ -133,7 +136,7 @@
           },
           "id": {
             "type": "string",
-            "description": "System-generated result ID (returned for video, audio, voice, and element types)."
+            "description": "System-generated result ID (returned for video, audio, voice, and element types).\n- When the video resolution is 480p, this ID is the draft ID and can be used to generate the 1080P final cut; the platform does not expose that conversion endpoint yet."
           },
           "url": {
             "type": "string",
@@ -145,7 +148,12 @@
           },
           "duration": {
             "type": "string",
-            "description": "Duration of the generated video in seconds. Returned only for video results."
+            "description": "Actual duration of the generated video file in seconds. For the billable duration, see `usage.output_duration`."
+          },
+          "expires_at": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Deadline for converting the 480p draft to a final cut, as a Unix timestamp in milliseconds. Returned only for 480p drafts. The platform does not expose the conversion endpoint yet."
           },
           "group_id": {
             "type": "string",
@@ -190,18 +198,22 @@
           },
           "outputs": {
             "type": "array",
-            "description": "List of generation results.",
+            "description": "List of generation results. Fields differ by content type.",
             "items": {
               "$ref": "#/components/schemas/TaskOutput"
             }
           },
           "usage": {
             "type": "object",
-            "description": "Task usage information.",
+            "description": "Task usage information. Returned only after the task ends and usage data is available; omitted otherwise.",
             "properties": {
+              "input_duration": {
+                "type": "string",
+                "description": "Total input video duration in seconds. Kling 4.5 Preview text-to-video and image-to-video tasks take no video input, so this is `0`."
+              },
               "output_duration": {
-                "type": "integer",
-                "description": "Final target duration in seconds. Video generation is billed by this value."
+                "type": "string",
+                "description": "Billable output duration in seconds.\n- Kling 4.5 Preview: uses `settings.duration` when provided; otherwise uses the whole-second duration explicitly requested in the prompt; if neither specifies a duration, defaults to 30 seconds."
               }
             }
           },
@@ -227,7 +239,7 @@
           },
           "amount": {
             "type": "string",
-            "description": "Amount deducted. For `cash` it is the discounted price, for `unit` the number of credits; decimal."
+            "description": "Amount deducted. For `cash` it is the discounted price deducted from the balance, for `unit` the number of credits; decimal."
           },
           "currency": {
             "type": "string",
@@ -248,7 +260,11 @@
           },
           "list_price": {
             "type": "string",
-            "description": "List price of the deduction, only for `charge_type=cash`."
+            "description": "List price of the deduction, only for `charge_type=cash`. When a limited-time offer applies, this field reflects the limited-time promotional list price."
+          },
+          "list_price_original": {
+            "type": "string",
+            "description": "Original list price, available for both balance and resource package consumption."
           }
         }
       },
