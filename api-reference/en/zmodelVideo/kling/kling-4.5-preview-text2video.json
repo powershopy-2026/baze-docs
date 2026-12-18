@@ -3,7 +3,7 @@
   "info": {
     "title": "Kling 4.5 Preview Text-to-Video Task - Submit Task",
     "version": "1.0.0",
-    "description": "Submit a Kling 4.5 Preview text-to-video task via `/kling/text-to-video`. Query task status with `GET /kling/tasks`. Note: The platform does not yet integrate elements (`element`) or voices (`voice`); the related parameters are not supported yet."
+    "description": "Submit a Kling 4.5 Preview text-to-video task via `/kling/text-to-video`. Query task status with `GET /kling/tasks`. Note: this endpoint accepts text prompts only; to use images, videos, or elements as references, use another multimodal video endpoint."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/kling/text-to-video": {
       "post": {
         "summary": "Kling 4.5 Preview Text-to-Video Task",
-        "description": "Submit a Kling 4.5 Preview text-to-video task via `/kling/text-to-video`; the model is specified by `model_name`. Query task status with `GET /kling/tasks`. Note: The platform does not yet integrate elements (`element`) or voices (`voice`); the related parameters are not supported yet.",
+        "description": "Submit a Kling 4.5 Preview text-to-video task via `/kling/text-to-video`; the model is specified by `model_name`. Query task status with `GET /kling/tasks`. Note: this endpoint accepts text prompts only; to use images, videos, or elements as references, use another multimodal video endpoint.",
         "operationId": "createKling45PreviewText2Video",
         "x-capability": "text_to_video",
         "tags": [
@@ -122,31 +122,41 @@
           "resolution": {
             "type": "string",
             "enum": [
-              "720p",
-              "1080p",
-              "4k"
+              "480p",
+              "1080p"
             ],
             "default": "1080p",
-            "description": "Video resolution.\n- `720p`: 720P output\n- `1080p`: 1080P output\n- `4k`: 4K output"
+            "description": "Video resolution.\n- `480p`: 480P output. This value enables draft mode, which generates a low-resolution draft for quick validation; converting the draft to a 1080P final cut requires the upstream draft-to-video capability, which the platform does not expose yet.\n- `1080p`: 1080P output, the default.\n\nOutput resolution is controlled by this parameter only; mentioning a resolution in the prompt does not change the actual output settings."
           },
           "aspect_ratio": {
             "type": "string",
             "enum": [
               "21:9",
               "16:9",
-              "9:16",
-              "1:1",
               "4:3",
-              "3:4"
+              "1:1",
+              "3:4",
+              "9:16",
+              "adaptive"
             ],
-            "default": "16:9",
-            "description": "Aspect ratio (width:height) of the generated video."
+            "default": "adaptive",
+            "description": "Aspect ratio (width:height) of the generated video frames.\n- When a valid ratio other than `adaptive` is passed, this parameter takes precedence\n- When omitted or set to `adaptive`, the model first uses any explicit ratio identified in the prompt, for example \"generate a 9:16 portrait video\"\n- When no explicit ratio is identified in the prompt, 16:9 is used"
           },
           "duration": {
             "type": "integer",
             "minimum": 3,
-            "maximum": 30,
-            "description": "Target video duration in seconds; supports integers from 3 to 30.\n- When set, this value takes precedence over any duration in the prompt\n- When omitted, the explicit duration recognized from the prompt is used\n- When omitted and no explicit duration is found in the prompt, defaults to 10 seconds\n\nThe final target duration is used for billing and is available as `usage.output_duration` in the task query response."
+            "maximum": 45,
+            "default": 30,
+            "description": "Target video duration in seconds; supports integers from 3 to 45.\n- When set, this value takes precedence over any duration in the prompt\n- When omitted, the model uses an explicit duration identified in the prompt, for example \"generate a 15-second video\"\n- When omitted and no explicit duration is found in the prompt, defaults to 30 seconds\n\nThe final target duration is used for billing and is available as `usage.output_duration` in the task query response."
+          },
+          "prompt_mode": {
+            "type": "string",
+            "enum": [
+              "director",
+              "precision"
+            ],
+            "default": "director",
+            "description": "Prompt mode.\n- `director`: the model interprets and completes the prompt; this is the default\n- `precision`: you control the prompt yourself, suited to strong prompt-engineering workflows\n\n`precision` is available only to upstream allowlisted enterprise users, and the platform does not provide an access request entry; passing this value without access returns an error."
           }
         }
       },
@@ -191,7 +201,7 @@
           },
           "prompt": {
             "type": "string",
-            "description": "Text prompt, which may contain both positive and negative descriptions.\n- Up to 26,000 characters for pure English, 11,000 characters for pure non-English\n- Mixed input must satisfy: English characters/26000 + non-English characters/11000 ≤ 1\n- Describe the visual content, actions, camera movement, and event order\n- To use images, videos, or elements as references, use the omni reference endpoint"
+            "description": "Text prompt, which may contain both positive and negative descriptions.\n- Up to 52,000 characters for pure English, 22,000 characters for pure non-English\n- Mixed input must satisfy: English characters/52000 + non-English characters/22000 ≤ 1\n- Describe the visual content, actions, camera movement, and event order"
           },
           "settings": {
             "$ref": "#/components/schemas/Kling45PreviewVideoSettings"

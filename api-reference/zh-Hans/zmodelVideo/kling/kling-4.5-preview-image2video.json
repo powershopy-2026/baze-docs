@@ -3,7 +3,7 @@
   "info": {
     "title": "Kling 4.5 Preview 图生视频任务 - 提交任务",
     "version": "1.0.0",
-    "description": "通过 `/kling/image-to-video` 提交 Kling 4.5 Preview 图生视频任务，支持首帧、中间帧、尾帧多关键帧生视频。任务状态查询请使用 `GET /kling/tasks`。注意：平台暂时不对接主体（`element`）和音色（`voice`）相关能力，相关参数暂不支持传入。"
+    "description": "通过 `/kling/image-to-video` 提交 Kling 4.5 Preview 图生视频任务，支持首帧生视频与首帧+尾帧生视频。任务状态查询请使用 `GET /kling/tasks`。注意：本接口的帧图素材最多 2 张（1 张首帧 + 可选 1 张尾帧），不支持中间帧。"
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/kling/image-to-video": {
       "post": {
         "summary": "Kling 4.5 Preview 图生视频任务",
-        "description": "通过 `/kling/image-to-video` 提交 Kling 4.5 Preview 图生视频任务，模型由 `model_name` 指定。支持多关键帧生视频（首帧、中间帧、尾帧），图片最多 10 张。任务状态查询请使用 `GET /kling/tasks`。注意：平台暂时不对接主体（`element`）和音色（`voice`）相关能力，相关参数暂不支持传入。",
+        "description": "通过 `/kling/image-to-video` 提交 Kling 4.5 Preview 图生视频任务，模型由 `model_name` 指定。支持首帧生视频，以及首帧 + 尾帧生视频。任务状态查询请使用 `GET /kling/tasks`。注意：本接口的帧图素材最多 2 张（1 张首帧 + 可选 1 张尾帧），不支持中间帧。",
         "operationId": "createKling45PreviewImage2Video",
         "x-capability": "image_to_video",
         "tags": [
@@ -79,14 +79,14 @@
                     }
                   }
                 },
-                "multi_keyframes": {
-                  "summary": "多关键帧：首帧 + 中间帧 + 尾帧",
+                "first_and_last_frame": {
+                  "summary": "首帧 + 尾帧生视频",
                   "value": {
                     "model_name": "kling-4.5-preview",
                     "contents": [
                       {
                         "type": "prompt",
-                        "text": "以 @image_1 中的女性模特作为起始画面，保持人物面部特征、发型和服装一致。模特开始运动，流畅过渡到 @image_2 的姿势和构图，最后过渡到 @image_3 的最终姿势和场景，三个关键帧之间自然衔接。"
+                        "text": "以 @image_1 中的女性模特作为起始画面，保持人物面部特征、发型、服装和配饰一致，自然流畅地过渡到 @image_3 的最终姿势和场景，首帧到尾帧之间无缝衔接，保持光影和场景的连续性，使用平滑的运镜，避免突兀剪辑和肢体畸变。"
                       },
                       {
                         "type": "first_frame",
@@ -94,18 +94,16 @@
                         "id": "image_1"
                       },
                       {
-                        "type": "middle_frame",
-                        "url": "https://p4-kling.klingai.com/kcdn/cdn-kcdn112452/chrome-plugin-upload/2026-10-13/1791892036356.caca59ef0c55e171.png",
-                        "id": "image_2"
-                      },
-                      {
                         "type": "last_frame",
                         "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/chrome-plugin-upload/2026-10-13/1791892087071.f32f7a727b1832bf.png",
                         "id": "image_3"
                       }
                     ],
+                    "settings": {
+                      "resolution": "1080p",
+                      "duration": 10
+                    },
                     "options": {
-                      "external_task_id": "i2v_v45_three_frames_1013",
                       "watermark_info": {
                         "enabled": false
                       }
@@ -168,14 +166,13 @@
             "enum": [
               "prompt",
               "first_frame",
-              "middle_frame",
               "last_frame"
             ],
-            "description": "素材类型：提示词（`prompt`）、首帧图（`first_frame`）、中间帧图（`middle_frame`）、尾帧图（`last_frame`）。"
+            "description": "素材类型：提示词（`prompt`）、首帧图（`first_frame`）、尾帧图（`last_frame`）。不支持中间帧。"
           },
           "text": {
             "type": "string",
-            "description": "文本提示词内容，`type=prompt` 时必填。\n- 纯英文不超过 26,000 个字符，纯非英文不超过 11,000 个字符\n- 混合输入需满足：英文字符数/26000 + 非英文字符数/11000 ≤ 1\n- 建议按图片在视频中出现的先后顺序，通过 `@id` 引用并描述画面变化",
+            "description": "文本提示词内容，`type=prompt` 时必填。\n- 纯英文不超过 52,000 个字符，纯非英文不超过 22,000 个字符\n- 混合输入需满足：英文字符数/52000 + 非英文字符数/22000 ≤ 1\n- 建议在提示词中通过 `@id` 引用图片，并按图片在视频中出现的先后顺序描述画面变化",
             "x-valid-when": {
               "type": [
                 "prompt"
@@ -188,7 +185,6 @@
             "x-valid-when": {
               "type": [
                 "first_frame",
-                "middle_frame",
                 "last_frame"
               ]
             }
@@ -205,18 +201,27 @@
           "resolution": {
             "type": "string",
             "enum": [
-              "720p",
-              "1080p",
-              "4k"
+              "480p",
+              "1080p"
             ],
             "default": "1080p",
-            "description": "生成视频的清晰度。\n- `720p`：输出 720P 视频\n- `1080p`：输出 1080P 视频\n- `4k`：输出 4K 视频"
+            "description": "生成视频的清晰度。\n- `480p`：输出 480P 视频。该取值会启用草稿模式，先生成低分辨率草稿用于快速验证；如需将草稿转为 1080P 成片，需使用上游的草稿转视频能力，平台暂未开放对应接口。\n- `1080p`：输出 1080P 视频，为默认值。\n\n输出分辨率仅由本参数控制，仅在提示词中提及分辨率不会改变实际输出设置。"
           },
           "duration": {
             "type": "integer",
             "minimum": 3,
-            "maximum": 30,
-            "description": "生成视频的目标时长，单位秒，支持 3–30 的整数值。\n- 指定本参数时以参数值为准，优先于 Prompt 中的时长要求\n- 未指定时采用模型从 Prompt 中识别到的明确时长要求\n- 未指定且 Prompt 中未识别到明确时长时，默认 10 秒\n\n最终采用的目标时长用于计费，可通过任务查询响应的 `usage.output_duration` 获取。"
+            "maximum": 45,
+            "default": 30,
+            "description": "生成视频的目标时长，单位秒，支持 3–45 的整数值。\n- 指定本参数时以参数值为准，优先于提示词中的时长要求\n- 未指定时采用模型从提示词中识别到的明确时长要求，例如「生成 15 秒视频」会得到 15 秒时长\n- 未指定且提示词中未识别到明确时长时，默认 30 秒\n\n最终采用的目标时长用于计费，可通过任务查询响应的 `usage.output_duration` 获取。"
+          },
+          "prompt_mode": {
+            "type": "string",
+            "enum": [
+              "director",
+              "precision"
+            ],
+            "default": "director",
+            "description": "提示词模式。\n- `director`：导演模式，由模型理解并补全提示词，为默认值\n- `precision`：精准模式，由你自行控制提示词，适合提示词工程能力较强的场景\n\n`precision` 仅对上游白名单企业用户开放，平台侧暂不提供开通入口；未开通时传入该取值会返回错误。"
           }
         }
       },
@@ -261,7 +266,7 @@
           },
           "contents": {
             "type": "array",
-            "description": "参考素材合集，如提示词、首帧图、中间帧图、尾帧图。必须包含 `type=prompt` 的提示词。\n- 图片数量不得超过 10 张\n- 如同时传入首帧、中间帧和尾帧，请按首帧、中间帧、尾帧的顺序排列；多张中间帧按其在视频中出现的先后顺序排列\n- 建议在提示词中通过 `@id` 引用图片并说明各图片的作用",
+            "description": "参考素材合集，如提示词、首帧图、尾帧图。必须包含一个 `type=prompt` 的提示词素材。\n- 帧图最多 2 张：1 张首帧 + 可选 1 张尾帧\n- 必须传入首帧，仅传尾帧不受支持\n- 同时传入首帧和尾帧时，请按首帧、尾帧的顺序排列\n- 建议在提示词中通过 `@id` 引用图片并说明各图片的作用",
             "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/Kling45PreviewVideoContent"
