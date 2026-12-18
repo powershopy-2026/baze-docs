@@ -288,13 +288,16 @@
                       "en/zmodelVideo/kling/kling-v2-5-turbo-text2video",
                       "en/zmodelVideo/kling/kling-v3-text2video",
                       "en/zmodelVideo/kling/kling-4.0-text2video",
+                      "en/zmodelVideo/kling/kling-4.5-preview-text2video",
                       "en/zmodelVideo/kling/kling-v2-5-turbo-image2video",
                       "en/zmodelVideo/kling/kling-v3-image2video",
                       "en/zmodelVideo/kling/kling-4.0-image2video",
+                      "en/zmodelVideo/kling/kling-4.5-preview-image2video",
                       "en/zmodelVideo/kling/kling-v3-motion-control",
                       "en/zmodelVideo/kling/kling-v3-omni-video-omni",
                       "en/zmodelVideo/kling/kling-4.0-omni-video",
                       "en/zmodelVideo/kling/kling-4.0-tasks",
+                      "en/zmodelVideo/kling/kling-4.5-preview-tasks",
                       "en/zmodelVideo/kling/kling-video-o1-video-omni",
                       "en/zmodelVideo/kling/text2video-status",
                       "en/zmodelVideo/kling/image2video-status",
@@ -1489,6 +1492,27 @@
             ]
           },
           {
+            "tab": "standalone:zmodelVideo/kling/kling-4.5-preview-text2video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/kling/kling-4.5-preview-text2video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/kling/kling-4.5-preview-image2video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/kling/kling-4.5-preview-image2video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/kling/kling-4.5-preview-tasks",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/kling/kling-4.5-preview-tasks"
+            ]
+          },
+          {
             "tab": "standalone:zmodelVideo/kling/kling-video-o1-video-omni",
             "hidden": true,
             "pages": [
@@ -2028,13 +2052,16 @@
                       "zh-Hans/zmodelVideo/kling/kling-v2-5-turbo-text2video",
                       "zh-Hans/zmodelVideo/kling/kling-v3-text2video",
                       "zh-Hans/zmodelVideo/kling/kling-4.0-text2video",
+                      "zh-Hans/zmodelVideo/kling/kling-4.5-preview-text2video",
                       "zh-Hans/zmodelVideo/kling/kling-v2-5-turbo-image2video",
                       "zh-Hans/zmodelVideo/kling/kling-v3-image2video",
                       "zh-Hans/zmodelVideo/kling/kling-4.0-image2video",
+                      "zh-Hans/zmodelVideo/kling/kling-4.5-preview-image2video",
                       "zh-Hans/zmodelVideo/kling/kling-v3-motion-control",
                       "zh-Hans/zmodelVideo/kling/kling-v3-omni-video-omni",
                       "zh-Hans/zmodelVideo/kling/kling-4.0-omni-video",
                       "zh-Hans/zmodelVideo/kling/kling-4.0-tasks",
+                      "zh-Hans/zmodelVideo/kling/kling-4.5-preview-tasks",
                       "zh-Hans/zmodelVideo/kling/kling-video-o1-video-omni",
                       "zh-Hans/zmodelVideo/kling/text2video-status",
                       "zh-Hans/zmodelVideo/kling/image2video-status",
@@ -3183,6 +3210,27 @@
             "hidden": true,
             "pages": [
               "zh-Hans/standalone/zmodelVideo/kling/kling-4.0-tasks"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/kling/kling-4.5-preview-text2video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/kling/kling-4.5-preview-text2video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/kling/kling-4.5-preview-image2video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/kling/kling-4.5-preview-image2video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/kling/kling-4.5-preview-tasks",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/kling/kling-4.5-preview-tasks"
             ]
           },
           {
