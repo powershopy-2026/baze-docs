@@ -213,15 +213,6 @@
             "maximum": 45,
             "default": 30,
             "description": "Target video duration in seconds; supports integers from 3 to 45.\n- When set, this value takes precedence over any duration in the prompt\n- When omitted, the model uses an explicit duration identified in the prompt, for example \"generate a 15-second video\"\n- When omitted and no explicit duration is found in the prompt, defaults to 30 seconds\n\nThe final target duration is used for billing and is available as `usage.output_duration` in the task query response."
-          },
-          "prompt_mode": {
-            "type": "string",
-            "enum": [
-              "director",
-              "precision"
-            ],
-            "default": "director",
-            "description": "Prompt mode.\n- `director`: the model interprets and completes the prompt; this is the default\n- `precision`: you control the prompt yourself, suited to strong prompt-engineering workflows\n\n`precision` is available only to upstream allowlisted enterprise users, and the platform does not provide an access request entry; passing this value without access returns an error."
           }
         }
       },
