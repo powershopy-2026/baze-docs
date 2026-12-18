@@ -3,12 +3,12 @@
   "info": {
     "title": "Claude 消息接口",
     "version": "1.0.0",
-    "description": "完全兼容 Claude Messages API 格式<br />支持多轮对话和单次查询<br>支持文本、图像等多模态内容"
+    "description": "通过 baze平台的 Claude 消息接口进行单轮或多轮对话。下列 `claude-*` 模型支持识图（`vision`）、扩展思考（`thinking`）、工具调用和提示缓存。\n\n请使用 `Authorization: Bearer <token>` 或 `x-api-key: <token>`。同时传入时，`x-api-key` 优先。\n\n原生 Claude 模型支持采样参数时，`temperature` 取值为 `[0.0, 1.0]`。部分兼容模型允许 `[0, 2)`。\n\n消息处理失败时返回 `{\"type\":\"error\",\"error\":{\"type\":\"…\",\"message\":\"…\"}}`。鉴权或模型分发阶段的 `401`、`403` 可能返回 OpenAI 风格的 `error` 对象，包含 `message`、`type`、`param` 和 `code`。"
   },
   "servers": [
     {
       "url": "https://baze-api.powerbuyin.top",
-      "description": "当前网关实例"
+      "description": "baze平台接口地址"
     }
   ],
   "tags": [
@@ -21,8 +21,9 @@
     "/v1/messages": {
       "post": {
         "summary": "Claude 消息接口",
-        "description": "完全兼容 Claude Messages API 格式<br />支持多轮对话和单次查询<br />支持文本、图像等多模态内容",
+        "description": "通过 baze平台的 Claude 消息接口进行单轮或多轮对话。下列 `claude-*` 模型支持识图（`vision`）、扩展思考（`thinking`）、工具调用和提示缓存。\n\n请使用 `Authorization: Bearer <token>` 或 `x-api-key: <token>`。同时传入时，`x-api-key` 优先。\n\n原生 Claude 模型支持采样参数时，`temperature` 取值为 `[0.0, 1.0]`。部分兼容模型允许 `[0, 2)`。\n\n消息处理失败时返回 `{\"type\":\"error\",\"error\":{\"type\":\"…\",\"message\":\"…\"}}`。鉴权或模型分发阶段的 `401`、`403` 可能返回 OpenAI 风格的 `error` 对象，包含 `message`、`type`、`param` 和 `code`。",
         "operationId": "createClaudeMessage",
+        "x-capability": "chat",
         "tags": [
           "Claude 消息"
         ],
@@ -35,7 +36,7 @@
               "type": "string",
               "default": "2023-06-01"
             },
-            "description": "API版本号\n指定要使用的Claude API版本"
+            "description": "Claude API 版本。省略时，平台默认使用 `2023-06-01`。"
           },
           {
             "name": "anthropic-beta",
@@ -45,6 +46,16 @@
               "type": "string"
             },
             "description": "可选的 Claude beta 功能头，提供时转发。"
+          },
+          {
+            "name": "beta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true,
+            "description": "在支持的模型上，可用 `?beta=true` 发起测试版请求。具体功能标识通过 `anthropic-beta` 传入。"
           }
         ],
         "requestBody": {
@@ -66,6 +77,25 @@
                       }
                     ],
                     "max_tokens": 100
+                  }
+                },
+                "claudeReasoning": {
+                  "summary": "使用 Claude 自适应思考",
+                  "value": {
+                    "model": "claude-opus-5",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "列车两小时行驶了 150 公里。平均时速是多少？"
+                      }
+                    ],
+                    "max_tokens": 2048,
+                    "thinking": {
+                      "type": "adaptive"
+                    },
+                    "output_config": {
+                      "effort": "medium"
+                    }
                   }
                 }
               }
@@ -90,7 +120,89 @@
             }
           },
           "400": {
-            "description": "无效的请求体或上游验证失败。",
+            "description": "请求参数无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaudeErrorResponse"
+                },
+                "example": {
+                  "type": "error",
+                  "error": {
+                    "type": "invalid_request_error",
+                    "message": "messages is required"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少平台令牌或令牌无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAIErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid token",
+                    "type": "api_error",
+                    "param": "",
+                    "code": "access_denied"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "令牌无权访问此模型。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAIErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求超过速率限制或可用额度。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaudeErrorResponse"
+                },
+                "example": {
+                  "type": "error",
+                  "error": {
+                    "type": "rate_limit_error",
+                    "message": "Rate limit exceeded"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "平台处理请求时出错。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaudeErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "模型服务返回了无效响应。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaudeErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "模型服务暂时不可用。",
             "content": {
               "application/json": {
                 "schema": {
@@ -103,6 +215,9 @@
         "security": [
           {
             "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
           }
         ]
       }
@@ -114,6 +229,12 @@
         "type": "http",
         "scheme": "bearer",
         "description": "在请求头中传入 `Authorization: Bearer <token>`。"
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "请使用 `Authorization: Bearer <token>` 或 `x-api-key: <token>`。同时传入时，`x-api-key` 优先。"
       }
     },
     "schemas": {
@@ -161,7 +282,17 @@
               "deepseek-v4-pro",
               "deepseek-v4-pro-0813",
               "seed-2-0-pro-260328",
-              "dola-seed-2-1-turbo-260628"
+              "dola-seed-2-1-turbo-260628",
+              "claude-fable-5",
+              "claude-fable-5-1",
+              "claude-fable-5-2",
+              "claude-haiku-5-5",
+              "claude-opus-4-7",
+              "claude-opus-4-8",
+              "claude-opus-5",
+              "claude-opus-5-5",
+              "claude-sonnet-5",
+              "claude-sonnet-5-5"
             ],
             "description": "模型名称"
           },
@@ -170,12 +301,13 @@
             "description": "消息列表\n消息数组，模型会基于这些消息生成下一条回复。每条消息包含 role 和 content 两个字段。",
             "items": {
               "$ref": "#/components/schemas/ClaudeMessage"
-            }
+            },
+            "minItems": 1
           },
           "max_tokens": {
             "type": "integer",
             "minimum": 1,
-            "description": "最大生成token数\n生成停止前的最大token数量。模型可能会在达到此限制前停止。\n不同模型有不同的最大值，请参考模型文档。\nmax_tokens 不限制思考过程的长度。开启深度思考时，思考部分的 Token 数由 thinking.budget_tokens 单独控制。"
+            "description": "生成的 token 上限。模型可能提前停止。指定固定思考预算时，请为最终回复预留空间。"
           },
           "system": {
             "description": "系统提示词，用于设定模型的角色或行为。system 通过顶层参数传入，messages 数组中不接受 system 角色。传入字符串等价于单个 type=\"text\" 的内容块。当需要为系统提示词标记显式缓存断点时，必须传入数组形式。",
@@ -193,7 +325,7 @@
           },
           "temperature": {
             "type": "number",
-            "description": "温度参数，范围 [0, 2)\n控制输出的随机性：值越大，生成结果越随机。\n与 Anthropic 官方的 [0.0, 1.0] 范围不同，从 Anthropic 迁移时请确认该参数取值。"
+            "description": "原生 Claude 模型支持采样参数时，`temperature` 取值为 `[0.0, 1.0]`。部分兼容模型允许 `[0, 2)`。"
           },
           "top_p": {
             "type": "number",
@@ -201,7 +333,7 @@
           },
           "stop_sequences": {
             "type": "array",
-            "description": "停止序列\n自定义文本序列，遇到这些序列时模型将停止生成。命中后，响应的 stop_reason 仍为 end_turn，响应不会回填命中的序列。",
+            "description": "命中指定字符串时停止生成。请查看响应中的 `stop_reason` 和 `stop_sequence`。",
             "items": {
               "type": "string"
             }
@@ -218,13 +350,19 @@
                 "type": "string",
                 "enum": [
                   "enabled",
-                  "disabled"
+                  "disabled",
+                  "adaptive"
                 ],
-                "description": "可选值：enabled（开启思考模式）、disabled（关闭思考模式）。"
+                "description": "`enabled` 使用指定预算，`disabled` 关闭思考，`adaptive` 让支持该模式的模型自行决定思考量。"
               },
               "budget_tokens": {
                 "type": "integer",
-                "description": "思考过程可使用的最大 Token 数，与 max_tokens 互不重叠：本参数限制思考，max_tokens 限制最终回复。当 type 为 enabled 时生效。"
+                "description": "仅在 `enabled` 模式下设置推理 token 预算。使用 `adaptive` 时请省略。",
+                "x-valid-when": {
+                  "type": [
+                    "enabled"
+                  ]
+                }
               }
             },
             "required": [
@@ -286,7 +424,7 @@
           },
           "output_config": {
             "type": "object",
-            "description": "结构化输出配置。开启后，模型将输出符合 JSON Schema 的 JSON 字符串。deepseek/glm 系列支持严格结构化输出（按 Schema 强约束），其他模型为普通 JSON 模式（需在 system 或 messages 中包含 'JSON' 关键词）。",
+            "description": "可按模型支持情况设置结构化输出格式、推理强度或同时设置两者。",
             "properties": {
               "format": {
                 "type": "object",
@@ -308,16 +446,30 @@
                     "description": "JSON Schema 对象，遵循标准 JSON Schema 规范。需包含 type、properties、required、additionalProperties 等字段。"
                   }
                 }
+              },
+              "effort": {
+                "type": "string",
+                "description": "支持的模型可用此字段设置推理强度，如 `medium`。可单独设置，无需传入 `format`。"
               }
-            },
-            "required": [
-              "format"
-            ]
+            }
           },
           "stream": {
             "type": "boolean",
             "description": "是否启用流式输出",
             "default": false
+          },
+          "cache_control": {
+            "$ref": "#/components/schemas/CacheControl"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "可选的请求元数据。",
+            "properties": {
+              "user_id": {
+                "type": "string",
+                "description": "终端用户的匿名标识。"
+              }
+            }
           }
         },
         "additionalProperties": true
@@ -606,10 +758,21 @@
             "enum": [
               "ephemeral"
             ],
-            "description": "固定为 ephemeral，标记显式缓存断点。命中后第二次及之后的请求按缓存读取计费。"
+            "description": "临时提示缓存。"
+          },
+          "ttl": {
+            "type": "string",
+            "enum": [
+              "5m",
+              "1h"
+            ],
+            "description": "缓存时长。平台对 5 分钟和 1 小时的缓存写入分别计费。"
           }
         },
-        "description": "提示缓存元数据。在内容块上标记后，该块之前的所有内容会被缓存。"
+        "description": "在请求顶层设置可启用自动提示缓存，也可在内容块中指定缓存断点。支持情况因模型而异。",
+        "required": [
+          "type"
+        ]
       },
       "ToolChoiceMode": {
         "title": "模式选择",
@@ -693,7 +856,7 @@
           },
           "signature": {
             "type": "string",
-            "description": "当前固定为空字符串。"
+            "description": "在后续对话中回传思考块时，请保留原签名。"
           }
         }
       },
@@ -751,7 +914,7 @@
       },
       "UsageStats": {
         "type": "object",
-        "description": "Token 用量统计。流式调用中，message_start 事件的 usage 仅包含 input_tokens 和 output_tokens；完整 4 个字段在 message_delta 事件中返回。",
+        "description": "流式响应中，请读取 `message_start` 和 `message_delta` 的 `usage`。缓存明细取决于模型和实际缓存使用情况。",
         "properties": {
           "input_tokens": {
             "type": "integer",
@@ -768,6 +931,20 @@
           "cache_read_input_tokens": {
             "type": "integer",
             "description": "缓存读取消耗的输入 Token 数量。"
+          },
+          "cache_creation": {
+            "type": "object",
+            "description": "`cache_creation_input_tokens` 的分项明细。平台对 5 分钟和 1 小时的缓存写入分别计费。",
+            "properties": {
+              "ephemeral_5m_input_tokens": {
+                "type": "integer",
+                "description": "写入 5 分钟缓存的输入 token 数。"
+              },
+              "ephemeral_1h_input_tokens": {
+                "type": "integer",
+                "description": "写入 1 小时缓存的输入 token 数。"
+              }
+            }
           }
         }
       },
@@ -818,14 +995,15 @@
             "enum": [
               "end_turn",
               "max_tokens",
-              "tool_use"
+              "tool_use",
+              "stop_sequence"
             ],
-            "description": "停止原因：end_turn（正常结束）、max_tokens（达到 Token 上限）、tool_use（工具调用）。"
+            "description": "`end_turn` 表示正常结束，`max_tokens` 表示达到输出上限，`tool_use` 表示请求调用工具，`stop_sequence` 表示命中停止序列。"
           },
           "stop_sequence": {
             "type": "string",
             "nullable": true,
-            "description": "固定为 null。"
+            "description": "模型返回的匹配停止序列，其余情况为 `null`。"
           },
           "usage": {
             "$ref": "#/components/schemas/UsageStats"
@@ -836,9 +1014,16 @@
       "ClaudeErrorResponse": {
         "type": "object",
         "required": [
+          "type",
           "error"
         ],
         "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
           "error": {
             "type": "object",
             "required": [
@@ -853,6 +1038,42 @@
               "message": {
                 "type": "string",
                 "description": "人类可读的错误消息。"
+              }
+            }
+          }
+        }
+      },
+      "OpenAIErrorResponse": {
+        "type": "object",
+        "description": "平台接口返回的 OpenAI 风格错误。",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message",
+              "type"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "错误说明。"
+              },
+              "type": {
+                "type": "string",
+                "description": "错误类型。"
+              },
+              "param": {
+                "type": "string",
+                "description": "与错误相关的请求参数（如有）。",
+                "nullable": true
+              },
+              "code": {
+                "type": "string",
+                "description": "错误代码（如有）。",
+                "nullable": true
               }
             }
           }

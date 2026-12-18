@@ -1,0 +1,778 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Gemini 原生接口",
+    "version": "1.0.0",
+    "description": "在 baze平台使用 Gemini 原生格式生成文本。在路径中选择模型和生成动作。 如需一次返回完整 JSON，请用 `:generateContent` 并省略 `alt`。如需流式输出，推荐使用 `:streamGenerateContent?alt=sse`。\n\n建议用请求头 `x-goog-api-key: <token>` 或 `Authorization: Bearer <token>` 鉴权。也支持 `?key=<token>`，但令牌会出现在 URL 中。同时提供多种凭据时，优先级为 `x-goog-api-key` > `?key=` > `Authorization`。\n\n按 `data: <GeminiChatResponse JSON>\\n\\n` 逐帧解析 SSE。没有 `event:` 行和 `[DONE]` 结束标记。末帧包含累计 `usageMetadata`，连接关闭时结束读取。\n\n平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。\n\n平台不支持 `:embedContent`、`:batchEmbedContents`、`:countTokens` 和 `/v1/models/*`。\n\n`promptTokenCount` 已包含 `cachedContentTokenCount`，请勿重复累加。输出 token 总数为 `candidatesTokenCount + thoughtsTokenCount`。"
+  },
+  "servers": [
+    {
+      "url": "https://baze-api.powerbuyin.top",
+      "description": "baze平台接口地址"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Gemini",
+      "description": "在 baze平台使用 Gemini 原生格式生成文本。在路径中选择模型和生成动作。"
+    }
+  ],
+  "paths": {
+    "/v1beta/models/{model}:{action}": {
+      "post": {
+        "summary": "Gemini 原生接口",
+        "description": "在 baze平台使用 Gemini 原生格式生成文本。在路径中选择模型和生成动作。 如需一次返回完整 JSON，请用 `:generateContent` 并省略 `alt`。如需流式输出，推荐使用 `:streamGenerateContent?alt=sse`。\n\n运行 Python 示例前，请把平台令牌写入环境变量 `BAZE_API_KEY`。在**试一试**中选择 **cURL**，即可查看 `model`、`action` 和 `alt` 变化后的请求地址。\n\n建议用请求头 `x-goog-api-key: <token>` 或 `Authorization: Bearer <token>` 鉴权。也支持 `?key=<token>`，但令牌会出现在 URL 中。同时提供多种凭据时，优先级为 `x-goog-api-key` > `?key=` > `Authorization`。\n\n按 `data: <GeminiChatResponse JSON>\\n\\n` 逐帧解析 SSE。没有 `event:` 行和 `[DONE]` 结束标记。末帧包含累计 `usageMetadata`，连接关闭时结束读取。\n\n平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。\n\n平台不支持 `:embedContent`、`:batchEmbedContents`、`:countTokens` 和 `/v1/models/*`。",
+        "operationId": "generateGeminiContent",
+        "x-capability": "chat",
+        "tags": [
+          "Gemini"
+        ],
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "example": "gemini-3.5-flash",
+            "description": "填写模型 ID，无需添加 `models/` 前缀。四个模型均支持识图与推理。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen"
+              ],
+              "default": "gemini-3.5-flash"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "example": "generateContent",
+            "description": "如需一次返回完整 JSON，请用 `:generateContent` 并省略 `alt`。如需流式输出，推荐使用 `:streamGenerateContent?alt=sse`。 平台不支持 `:embedContent`、`:batchEmbedContents`、`:countTokens` 和 `/v1/models/*`。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "generateContent",
+                "streamGenerateContent"
+              ],
+              "default": "generateContent"
+            }
+          },
+          {
+            "name": "alt",
+            "in": "query",
+            "required": false,
+            "description": "使用 `streamGenerateContent` 时推荐传 `sse`。如需非流式响应，请省略此参数。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sse"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeminiChatRequest"
+              },
+              "examples": {
+                "basic": {
+                  "summary": "生成简短回答",
+                  "value": {
+                    "contents": [
+                      {
+                        "role": "user",
+                        "parts": [
+                          {
+                            "text": "法国的首都是哪里？"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "structured": {
+                  "summary": "返回结构化 JSON",
+                  "value": {
+                    "contents": [
+                      {
+                        "role": "user",
+                        "parts": [
+                          {
+                            "text": "从“法国巴黎”中提取城市。"
+                          }
+                        ]
+                      }
+                    ],
+                    "generationConfig": {
+                      "responseMimeType": "application/json",
+                      "responseJsonSchema": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "city"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "如需一次返回完整 JSON，请用 `:generateContent` 并省略 `alt`。如需流式输出，推荐使用 `:streamGenerateContent?alt=sse`。 `promptTokenCount` 已包含 `cachedContentTokenCount`，请勿重复累加。输出 token 总数为 `candidatesTokenCount + thoughtsTokenCount`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiChatResponse"
+                },
+                "example": {
+                  "candidates": [
+                    {
+                      "index": 0,
+                      "content": {
+                        "role": "model",
+                        "parts": [
+                          {
+                            "text": "巴黎。"
+                          }
+                        ]
+                      },
+                      "finishReason": "STOP"
+                    }
+                  ],
+                  "usageMetadata": {
+                    "promptTokenCount": 12,
+                    "candidatesTokenCount": 3,
+                    "thoughtsTokenCount": 5,
+                    "cachedContentTokenCount": 0,
+                    "totalTokenCount": 20,
+                    "promptTokensDetails": [
+                      {
+                        "modality": "TEXT",
+                        "tokenCount": 12
+                      }
+                    ]
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "按 `data: <GeminiChatResponse JSON>\\n\\n` 逐帧解析 SSE。没有 `event:` 行和 `[DONE]` 结束标记。末帧包含累计 `usageMetadata`，连接关闭时结束读取。"
+                },
+                "example": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"巴黎\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"。\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":5,\"cachedContentTokenCount\":0,\"totalTokenCount\":20,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":12}]}}\n\n"
+              }
+            }
+          },
+          "400": {
+            "description": "请检查请求参数。 平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "contents is required",
+                    "type": "invalid_request_error",
+                    "param": "contents",
+                    "code": "bad_request_body"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少平台令牌或令牌无效。 平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid token",
+                    "type": "api_error",
+                    "param": "",
+                    "code": "access_denied"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求超过速率限制或可用额度。 平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "平台处理请求时出错。 平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "模型服务返回了无效响应。 平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "模型服务暂时不可用。 平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "GeminiKeyAuth": []
+          }
+        ],
+        "x-code-samples": [
+          {
+            "lang": "python",
+            "label": "generateContent",
+            "source": "import os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:generateContent\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"法国的首都是哪里？\"}]}\n    ]\n}\n\nresponse = requests.post(url, headers=headers, json=body)\nresponse.raise_for_status()\nprint(response.json())"
+          },
+          {
+            "lang": "python",
+            "label": "streamGenerateContent",
+            "source": "import json\nimport os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"法国的首都是哪里？\"}]}\n    ]\n}\n\nwith requests.post(url, headers=headers, json=body, stream=True) as response:\n    response.raise_for_status()\n    for line in response.iter_lines():\n        if line.startswith(b\"data: \"):\n            print(json.loads(line[6:]))"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "在请求头中使用 `Authorization: Bearer <token>` 传入平台令牌。"
+      },
+      "GeminiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-goog-api-key",
+        "description": "建议用请求头 `x-goog-api-key: <token>` 或 `Authorization: Bearer <token>` 鉴权。也支持 `?key=<token>`，但令牌会出现在 URL 中。同时提供多种凭据时，优先级为 `x-goog-api-key` > `?key=` > `Authorization`。"
+      }
+    },
+    "schemas": {
+      "GeminiChatRequest": {
+        "type": "object",
+        "required": [
+          "contents"
+        ],
+        "properties": {
+          "contents": {
+            "type": "array",
+            "description": "至少传入一轮消息。多轮对话时请按顺序传入用户消息和模型回复。",
+            "items": {
+              "$ref": "#/components/schemas/GeminiContent"
+            },
+            "minItems": 1
+          },
+          "systemInstruction": {
+            "type": "object",
+            "description": "设置模型角色或回复风格。",
+            "required": [
+              "parts"
+            ],
+            "properties": {
+              "parts": {
+                "type": "array",
+                "description": "本次对话的文本指令。",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "generationConfig": {
+            "type": "object",
+            "description": "按模型支持情况设置采样、输出和推理参数。",
+            "properties": {
+              "temperature": {
+                "type": "number",
+                "description": "控制采样随机性。"
+              },
+              "topP": {
+                "type": "number",
+                "description": "核采样的累积概率阈值。"
+              },
+              "topK": {
+                "type": "integer",
+                "description": "仅从概率最高的前 K 个 token 中采样。"
+              },
+              "maxOutputTokens": {
+                "type": "integer",
+                "description": "每个候选结果的输出 token 上限。"
+              },
+              "candidateCount": {
+                "type": "integer",
+                "description": "请求生成的候选数量，具体取决于模型。"
+              },
+              "stopSequences": {
+                "type": "array",
+                "description": "命中任一序列时停止生成。",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "responseMimeType": {
+                "type": "string",
+                "description": "如需结构化输出，请设置 `application/json`，并从下方两种 schema 字段中选择一个。"
+              },
+              "responseSchema": {
+                "type": "object",
+                "description": "使用 Gemini 格式定义 JSON 响应结构。",
+                "x-valid-when": {
+                  "responseMimeType": [
+                    "application/json"
+                  ]
+                },
+                "additionalProperties": true
+              },
+              "responseJsonSchema": {
+                "type": "object",
+                "description": "使用 JSON Schema 定义响应结构。设置后请省略 `responseSchema`。",
+                "x-valid-when": {
+                  "responseMimeType": [
+                    "application/json"
+                  ]
+                },
+                "additionalProperties": true
+              },
+              "presencePenalty": {
+                "type": "number",
+                "description": "降低已生成 token 再次出现的概率。"
+              },
+              "frequencyPenalty": {
+                "type": "number",
+                "description": "按 token 已出现的频率降低其采样概率。"
+              },
+              "seed": {
+                "type": "integer",
+                "description": "采样随机种子。相同种子仍可能产生不同结果。"
+              },
+              "thinkingConfig": {
+                "type": "object",
+                "description": "按模型支持情况选择 `thinkingBudget` 或 `thinkingLevel`。",
+                "properties": {
+                  "includeThoughts": {
+                    "type": "boolean",
+                    "description": "请求模型返回可用的思考摘要。"
+                  },
+                  "thinkingBudget": {
+                    "type": "integer",
+                    "description": "推理 token 预算。"
+                  },
+                  "thinkingLevel": {
+                    "type": "string",
+                    "description": "所选模型支持的推理强度。"
+                  }
+                }
+              }
+            }
+          },
+          "safetySettings": {
+            "type": "array",
+            "description": "按安全类别配置拦截阈值。",
+            "items": {
+              "type": "object",
+              "required": [
+                "category",
+                "threshold"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "description": "安全类别。"
+                },
+                "threshold": {
+                  "type": "string",
+                  "description": "拦截阈值。"
+                }
+              }
+            }
+          },
+          "tools": {
+            "type": "array",
+            "description": "声明函数或内置工具。可用工具因模型而异。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "functionDeclarations": {
+                  "type": "array",
+                  "description": "应用可执行的函数。",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "函数名。"
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "函数适用场景。"
+                      },
+                      "parameters": {
+                        "type": "object",
+                        "description": "函数参数结构。"
+                      }
+                    }
+                  }
+                },
+                "googleSearch": {
+                  "type": "object",
+                  "description": "模型支持时可启用 Google 搜索。"
+                },
+                "codeExecution": {
+                  "type": "object",
+                  "description": "模型支持时可启用代码执行。"
+                },
+                "urlContext": {
+                  "type": "object",
+                  "description": "模型支持时可读取提示词中的 URL 内容。"
+                }
+              }
+            }
+          },
+          "toolConfig": {
+            "type": "object",
+            "description": "配置工具选择及调用信息的返回方式。",
+            "properties": {
+              "functionCallingConfig": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "description": "函数调用模式，如 `AUTO`、`ANY` 或 `NONE`。"
+                  },
+                  "allowedFunctionNames": {
+                    "type": "array",
+                    "description": "仅允许调用列表中的已声明函数。",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "includeServerSideToolInvocations": {
+                "type": "boolean",
+                "description": "请求返回服务端工具调用详情。"
+              }
+            }
+          },
+          "cachedContent": {
+            "type": "string",
+            "description": "所选模型可用的已有缓存内容资源名称。"
+          }
+        }
+      },
+      "GeminiContent": {
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "model"
+            ],
+            "description": "首轮使用 `user`，历史模型回复使用 `model`。"
+          },
+          "parts": {
+            "type": "array",
+            "description": "按顺序排列的内容片段。",
+            "items": {
+              "$ref": "#/components/schemas/GeminiPart"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "GeminiPart": {
+        "type": "object",
+        "description": "每个片段只放一种内容。回传时请保留对应的思考标记和签名。",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "提示词或回复文本。"
+          },
+          "thought": {
+            "type": "boolean",
+            "description": "标记包含思考摘要的片段。"
+          },
+          "inlineData": {
+            "type": "object",
+            "description": "直接传入媒体数据。",
+            "required": [
+              "mimeType",
+              "data"
+            ],
+            "properties": {
+              "mimeType": {
+                "type": "string",
+                "description": "媒体类型，如 `image/png`。"
+              },
+              "data": {
+                "type": "string",
+                "description": "Base64 编码的数据，省略数据 URI 前缀。",
+                "format": "byte"
+              }
+            }
+          },
+          "fileData": {
+            "type": "object",
+            "description": "引用模型可读取的文件。",
+            "required": [
+              "mimeType",
+              "fileUri"
+            ],
+            "properties": {
+              "mimeType": {
+                "type": "string",
+                "description": "文件 MIME 类型。"
+              },
+              "fileUri": {
+                "type": "string",
+                "description": "模型可访问的文件 URI。"
+              }
+            }
+          },
+          "functionCall": {
+            "type": "object",
+            "description": "模型请求执行的函数。",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "已声明的函数名。"
+              },
+              "args": {
+                "type": "object",
+                "description": "模型生成的函数参数。"
+              }
+            }
+          },
+          "functionResponse": {
+            "type": "object",
+            "description": "在下一轮用户消息中提交函数结果。",
+            "required": [
+              "name",
+              "response"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "对应 `functionCall` 中的函数名。"
+              },
+              "response": {
+                "type": "object",
+                "description": "以 JSON 对象表示的执行结果。"
+              }
+            }
+          },
+          "thoughtSignature": {
+            "type": "string",
+            "description": "回传模型消息时，请将签名原样保留在对应片段中。"
+          }
+        }
+      },
+      "GeminiChatResponse": {
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "description": "从 `content.parts` 读取生成的文本或函数调用。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "候选序号。"
+                },
+                "content": {
+                  "$ref": "#/components/schemas/GeminiContent"
+                },
+                "finishReason": {
+                  "type": "string",
+                  "description": "停止原因，如 `STOP`、`MAX_TOKENS` 或 `SAFETY`。"
+                },
+                "safetyRatings": {
+                  "type": "array",
+                  "description": "按类别列出的安全评级。",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "category": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "promptFeedback": {
+            "type": "object",
+            "description": "没有候选结果时，请检查提示词是否被拦截。",
+            "properties": {
+              "blockReason": {
+                "type": "string",
+                "description": "提示词被拦截的原因。"
+              },
+              "safetyRatings": {
+                "type": "array",
+                "description": "按类别列出的安全评级。",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "probability": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "usageMetadata": {
+            "type": "object",
+            "description": "`promptTokenCount` 已包含 `cachedContentTokenCount`，请勿重复累加。输出 token 总数为 `candidatesTokenCount + thoughtsTokenCount`。",
+            "properties": {
+              "promptTokenCount": {
+                "type": "integer",
+                "description": "输入 token 数，已包含缓存命中部分。"
+              },
+              "candidatesTokenCount": {
+                "type": "integer",
+                "description": "候选内容的 token 数。"
+              },
+              "thoughtsTokenCount": {
+                "type": "integer",
+                "description": "推理消耗的 token 数。"
+              },
+              "cachedContentTokenCount": {
+                "type": "integer",
+                "description": "输入中命中缓存的 token 数。"
+              },
+              "totalTokenCount": {
+                "type": "integer",
+                "description": "本次请求返回的 token 总数。"
+              },
+              "promptTokensDetails": {
+                "type": "array",
+                "description": "按输入类型统计的 token 数。",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modality": {
+                      "type": "string",
+                      "description": "输入类型，如 `TEXT` 或 `IMAGE`。"
+                    },
+                    "tokenCount": {
+                      "type": "integer",
+                      "description": "此类型的 token 数。"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "平台接口返回的 OpenAI 风格错误。",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message",
+              "type"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "错误说明。"
+              },
+              "type": {
+                "type": "string",
+                "description": "错误类型。"
+              },
+              "param": {
+                "type": "string",
+                "description": "与错误相关的请求参数（如有）。",
+                "nullable": true
+              },
+              "code": {
+                "type": "string",
+                "description": "错误代码（如有）。",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

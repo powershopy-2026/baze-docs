@@ -37,8 +37,10 @@
               {
                 "group": "Chat Models",
                 "pages": [
-                  "en/zmodelChat/claude",
+                  "en/zmodelChat/chat-completions",
                   "en/zmodelChat/responses",
+                  "en/zmodelChat/claude",
+                  "en/zmodelChat/gemini",
                   {
                     "group": "MiniMax",
                     "pages": [
@@ -630,6 +632,13 @@
             ]
           },
           {
+            "tab": "standalone:zmodelChat/chat-completions",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelChat/chat-completions"
+            ]
+          },
+          {
             "tab": "standalone:zmodelChat/claude",
             "hidden": true,
             "pages": [
@@ -648,6 +657,13 @@
             "hidden": true,
             "pages": [
               "en/standalone/zmodelChat/deepseek/deepseek-v4-pro"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelChat/gemini",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelChat/gemini"
             ]
           },
           {
@@ -1801,8 +1817,10 @@
               {
                 "group": "聊天模型",
                 "pages": [
-                  "zh-Hans/zmodelChat/claude",
+                  "zh-Hans/zmodelChat/chat-completions",
                   "zh-Hans/zmodelChat/responses",
+                  "zh-Hans/zmodelChat/claude",
+                  "zh-Hans/zmodelChat/gemini",
                   {
                     "group": "MiniMax",
                     "pages": [
@@ -2401,6 +2419,13 @@
             ]
           },
           {
+            "tab": "standalone:zmodelChat/chat-completions",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelChat/chat-completions"
+            ]
+          },
+          {
             "tab": "standalone:zmodelChat/claude",
             "hidden": true,
             "pages": [
@@ -2419,6 +2444,13 @@
             "hidden": true,
             "pages": [
               "zh-Hans/standalone/zmodelChat/deepseek/deepseek-v4-pro"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelChat/gemini",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelChat/gemini"
             ]
           },
           {

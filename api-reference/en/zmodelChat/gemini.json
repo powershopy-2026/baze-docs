@@ -1,0 +1,778 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Gemini API",
+    "version": "1.0.0",
+    "description": "Generate text on the baze platform using Gemini’s native request format. Choose a model and an action in the path. For a single JSON response, use `:generateContent` without `alt`. For streaming, use `:streamGenerateContent?alt=sse`.\n\nSend `x-goog-api-key: <token>` or `Authorization: Bearer <token>`. Prefer a header to `?key=<token>` to keep the token out of URLs. If you send multiple credentials, the platform checks `x-goog-api-key` first, then `?key=`, then `Authorization`.\n\nRead each SSE frame as `data: <GeminiChatResponse JSON>\\n\\n`. There is no `event:` line or `[DONE]` marker. Read cumulative `usageMetadata` from the final frame and stop when the stream closes.\n\nThe platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.\n\nThe platform does not support `:embedContent`, `:batchEmbedContents`, `:countTokens` or `/v1/models/*`.\n\n`promptTokenCount` already includes `cachedContentTokenCount`. Total output tokens equal `candidatesTokenCount + thoughtsTokenCount`."
+  },
+  "servers": [
+    {
+      "url": "https://baze-api.powerbuyin.top",
+      "description": "baze platform API base URL"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Gemini",
+      "description": "Generate text on the baze platform using Gemini’s native request format. Choose a model and an action in the path."
+    }
+  ],
+  "paths": {
+    "/v1beta/models/{model}:{action}": {
+      "post": {
+        "summary": "Gemini API",
+        "description": "Generate text on the baze platform using Gemini’s native request format. Choose a model and an action in the path. For a single JSON response, use `:generateContent` without `alt`. For streaming, use `:streamGenerateContent?alt=sse`.\n\nSet `BAZE_API_KEY` to your platform token for the Python examples. In **Try it**, select **cURL** to see the URL update as you change `model`, `action` and `alt`.\n\nSend `x-goog-api-key: <token>` or `Authorization: Bearer <token>`. Prefer a header to `?key=<token>` to keep the token out of URLs. If you send multiple credentials, the platform checks `x-goog-api-key` first, then `?key=`, then `Authorization`.\n\nRead each SSE frame as `data: <GeminiChatResponse JSON>\\n\\n`. There is no `event:` line or `[DONE]` marker. Read cumulative `usageMetadata` from the final frame and stop when the stream closes.\n\nThe platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.\n\nThe platform does not support `:embedContent`, `:batchEmbedContents`, `:countTokens` or `/v1/models/*`.",
+        "operationId": "generateGeminiContent",
+        "x-capability": "chat",
+        "tags": [
+          "Gemini"
+        ],
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "example": "gemini-3.5-flash",
+            "description": "Use the model ID without a `models/` prefix. All four models support vision and reasoning.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen"
+              ],
+              "default": "gemini-3.5-flash"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "example": "generateContent",
+            "description": "For a single JSON response, use `:generateContent` without `alt`. For streaming, use `:streamGenerateContent?alt=sse`. The platform does not support `:embedContent`, `:batchEmbedContents`, `:countTokens` or `/v1/models/*`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "generateContent",
+                "streamGenerateContent"
+              ],
+              "default": "generateContent"
+            }
+          },
+          {
+            "name": "alt",
+            "in": "query",
+            "required": false,
+            "description": "Use `sse` with `streamGenerateContent`. Omit this parameter for a non-streaming response.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sse"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeminiChatRequest"
+              },
+              "examples": {
+                "basic": {
+                  "summary": "Generate a short answer",
+                  "value": {
+                    "contents": [
+                      {
+                        "role": "user",
+                        "parts": [
+                          {
+                            "text": "What is the capital of France?"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "structured": {
+                  "summary": "Return structured JSON",
+                  "value": {
+                    "contents": [
+                      {
+                        "role": "user",
+                        "parts": [
+                          {
+                            "text": "Extract the city from “Paris, France”."
+                          }
+                        ]
+                      }
+                    ],
+                    "generationConfig": {
+                      "responseMimeType": "application/json",
+                      "responseJsonSchema": {
+                        "type": "object",
+                        "properties": {
+                          "city": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "city"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "For a single JSON response, use `:generateContent` without `alt`. For streaming, use `:streamGenerateContent?alt=sse`. `promptTokenCount` already includes `cachedContentTokenCount`. Total output tokens equal `candidatesTokenCount + thoughtsTokenCount`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeminiChatResponse"
+                },
+                "example": {
+                  "candidates": [
+                    {
+                      "index": 0,
+                      "content": {
+                        "role": "model",
+                        "parts": [
+                          {
+                            "text": "Paris."
+                          }
+                        ]
+                      },
+                      "finishReason": "STOP"
+                    }
+                  ],
+                  "usageMetadata": {
+                    "promptTokenCount": 12,
+                    "candidatesTokenCount": 3,
+                    "thoughtsTokenCount": 5,
+                    "cachedContentTokenCount": 0,
+                    "totalTokenCount": 20,
+                    "promptTokensDetails": [
+                      {
+                        "modality": "TEXT",
+                        "tokenCount": 12
+                      }
+                    ]
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Read each SSE frame as `data: <GeminiChatResponse JSON>\\n\\n`. There is no `event:` line or `[DONE]` marker. Read cumulative `usageMetadata` from the final frame and stop when the stream closes."
+                },
+                "example": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Paris\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\".\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":5,\"cachedContentTokenCount\":0,\"totalTokenCount\":20,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":12}]}}\n\n"
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters. The platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "contents is required",
+                    "type": "invalid_request_error",
+                    "param": "contents",
+                    "code": "bad_request_body"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The platform token is missing or invalid. The platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid token",
+                    "type": "api_error",
+                    "param": "",
+                    "code": "access_denied"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The request exceeded the rate limit or available quota. The platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The platform could not process the request. The platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model service returned an invalid response. The platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The model service is temporarily unavailable. The platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "GeminiKeyAuth": []
+          }
+        ],
+        "x-code-samples": [
+          {
+            "lang": "python",
+            "label": "generateContent",
+            "source": "import os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:generateContent\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"What is the capital of France?\"}]}\n    ]\n}\n\nresponse = requests.post(url, headers=headers, json=body)\nresponse.raise_for_status()\nprint(response.json())"
+          },
+          {
+            "lang": "python",
+            "label": "streamGenerateContent",
+            "source": "import json\nimport os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"What is the capital of France?\"}]}\n    ]\n}\n\nwith requests.post(url, headers=headers, json=body, stream=True) as response:\n    response.raise_for_status()\n    for line in response.iter_lines():\n        if line.startswith(b\"data: \"):\n            print(json.loads(line[6:]))"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Send your platform token in the `Authorization: Bearer <token>` header."
+      },
+      "GeminiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-goog-api-key",
+        "description": "Send `x-goog-api-key: <token>` or `Authorization: Bearer <token>`. Prefer a header to `?key=<token>` to keep the token out of URLs. If you send multiple credentials, the platform checks `x-goog-api-key` first, then `?key=`, then `Authorization`."
+      }
+    },
+    "schemas": {
+      "GeminiChatRequest": {
+        "type": "object",
+        "required": [
+          "contents"
+        ],
+        "properties": {
+          "contents": {
+            "type": "array",
+            "description": "Send at least one turn. Append prior user and model turns in order for a conversation.",
+            "items": {
+              "$ref": "#/components/schemas/GeminiContent"
+            },
+            "minItems": 1
+          },
+          "systemInstruction": {
+            "type": "object",
+            "description": "Set the model’s role or response style.",
+            "required": [
+              "parts"
+            ],
+            "properties": {
+              "parts": {
+                "type": "array",
+                "description": "Text instructions for this conversation.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "generationConfig": {
+            "type": "object",
+            "description": "Set sampling, output and reasoning options supported by the model.",
+            "properties": {
+              "temperature": {
+                "type": "number",
+                "description": "Controls sampling randomness."
+              },
+              "topP": {
+                "type": "number",
+                "description": "Cumulative probability threshold for nucleus sampling."
+              },
+              "topK": {
+                "type": "integer",
+                "description": "Limit sampling to the most likely tokens."
+              },
+              "maxOutputTokens": {
+                "type": "integer",
+                "description": "Maximum output tokens per candidate."
+              },
+              "candidateCount": {
+                "type": "integer",
+                "description": "Number of candidates to request, subject to model support."
+              },
+              "stopSequences": {
+                "type": "array",
+                "description": "Stop generation when a sequence matches.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "responseMimeType": {
+                "type": "string",
+                "description": "Use `application/json` for structured output. Choose one schema field below."
+              },
+              "responseSchema": {
+                "type": "object",
+                "description": "Schema for the JSON response in Gemini format.",
+                "x-valid-when": {
+                  "responseMimeType": [
+                    "application/json"
+                  ]
+                },
+                "additionalProperties": true
+              },
+              "responseJsonSchema": {
+                "type": "object",
+                "description": "JSON Schema for the response. Omit `responseSchema` when using this field.",
+                "x-valid-when": {
+                  "responseMimeType": [
+                    "application/json"
+                  ]
+                },
+                "additionalProperties": true
+              },
+              "presencePenalty": {
+                "type": "number",
+                "description": "Discourage reuse of tokens already generated."
+              },
+              "frequencyPenalty": {
+                "type": "number",
+                "description": "Penalize tokens based on how often they occur."
+              },
+              "seed": {
+                "type": "integer",
+                "description": "Sampling seed. Identical results are not guaranteed."
+              },
+              "thinkingConfig": {
+                "type": "object",
+                "description": "Choose `thinkingBudget` or `thinkingLevel` according to the model.",
+                "properties": {
+                  "includeThoughts": {
+                    "type": "boolean",
+                    "description": "Request thought summaries when available."
+                  },
+                  "thinkingBudget": {
+                    "type": "integer",
+                    "description": "Token budget for reasoning."
+                  },
+                  "thinkingLevel": {
+                    "type": "string",
+                    "description": "Reasoning level supported by the selected model."
+                  }
+                }
+              }
+            }
+          },
+          "safetySettings": {
+            "type": "array",
+            "description": "Set a threshold for each safety category.",
+            "items": {
+              "type": "object",
+              "required": [
+                "category",
+                "threshold"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "description": "Safety category."
+                },
+                "threshold": {
+                  "type": "string",
+                  "description": "Blocking threshold."
+                }
+              }
+            }
+          },
+          "tools": {
+            "type": "array",
+            "description": "Declare functions or built-in tools. Availability varies by model.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "functionDeclarations": {
+                  "type": "array",
+                  "description": "Functions your application can execute.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "Function name."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "When the model should call this function."
+                      },
+                      "parameters": {
+                        "type": "object",
+                        "description": "Schema for the function arguments."
+                      }
+                    }
+                  }
+                },
+                "googleSearch": {
+                  "type": "object",
+                  "description": "Request Google Search when available."
+                },
+                "codeExecution": {
+                  "type": "object",
+                  "description": "Request code execution when available."
+                },
+                "urlContext": {
+                  "type": "object",
+                  "description": "Use content from URLs in the prompt when supported."
+                }
+              }
+            }
+          },
+          "toolConfig": {
+            "type": "object",
+            "description": "Control tool selection and reporting.",
+            "properties": {
+              "functionCallingConfig": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "description": "Function calling mode, such as `AUTO`, `ANY` or `NONE`."
+                  },
+                  "allowedFunctionNames": {
+                    "type": "array",
+                    "description": "Limit calls to these declared functions.",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "includeServerSideToolInvocations": {
+                "type": "boolean",
+                "description": "Request details of server-side tool calls."
+              }
+            }
+          },
+          "cachedContent": {
+            "type": "string",
+            "description": "Name of an existing cached content resource supported by the selected model."
+          }
+        }
+      },
+      "GeminiContent": {
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "model"
+            ],
+            "description": "Start with `user`. Use `model` for previous replies."
+          },
+          "parts": {
+            "type": "array",
+            "description": "Ordered content parts.",
+            "items": {
+              "$ref": "#/components/schemas/GeminiPart"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "GeminiPart": {
+        "type": "object",
+        "description": "Provide one payload per part. Keep any thought markers and signatures with their original payload.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Prompt or reply text."
+          },
+          "thought": {
+            "type": "boolean",
+            "description": "Marks a part containing a thought summary."
+          },
+          "inlineData": {
+            "type": "object",
+            "description": "Embed media in the request.",
+            "required": [
+              "mimeType",
+              "data"
+            ],
+            "properties": {
+              "mimeType": {
+                "type": "string",
+                "description": "Media type, such as `image/png`."
+              },
+              "data": {
+                "type": "string",
+                "description": "Base64 data without a data URI prefix.",
+                "format": "byte"
+              }
+            }
+          },
+          "fileData": {
+            "type": "object",
+            "description": "Reference an accessible file.",
+            "required": [
+              "mimeType",
+              "fileUri"
+            ],
+            "properties": {
+              "mimeType": {
+                "type": "string",
+                "description": "MIME type of the file."
+              },
+              "fileUri": {
+                "type": "string",
+                "description": "File URI accessible to the model."
+              }
+            }
+          },
+          "functionCall": {
+            "type": "object",
+            "description": "Function call proposed by the model.",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Declared function name."
+              },
+              "args": {
+                "type": "object",
+                "description": "Arguments proposed by the model."
+              }
+            }
+          },
+          "functionResponse": {
+            "type": "object",
+            "description": "Return the function result in the next user turn.",
+            "required": [
+              "name",
+              "response"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name from the matching `functionCall`."
+              },
+              "response": {
+                "type": "object",
+                "description": "Execution result as a JSON object."
+              }
+            }
+          },
+          "thoughtSignature": {
+            "type": "string",
+            "description": "When replaying a model turn, keep the signature unchanged on its original part."
+          }
+        }
+      },
+      "GeminiChatResponse": {
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "description": "Read generated text or function calls from `content.parts`.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "Candidate index."
+                },
+                "content": {
+                  "$ref": "#/components/schemas/GeminiContent"
+                },
+                "finishReason": {
+                  "type": "string",
+                  "description": "Reason generation stopped, such as `STOP`, `MAX_TOKENS` or `SAFETY`."
+                },
+                "safetyRatings": {
+                  "type": "array",
+                  "description": "Safety ratings by category.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "category": {
+                        "type": "string"
+                      },
+                      "probability": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "promptFeedback": {
+            "type": "object",
+            "description": "If there are no candidates, check for a blocked prompt.",
+            "properties": {
+              "blockReason": {
+                "type": "string",
+                "description": "Reason the prompt was blocked."
+              },
+              "safetyRatings": {
+                "type": "array",
+                "description": "Safety ratings by category.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "probability": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "usageMetadata": {
+            "type": "object",
+            "description": "`promptTokenCount` already includes `cachedContentTokenCount`. Total output tokens equal `candidatesTokenCount + thoughtsTokenCount`.",
+            "properties": {
+              "promptTokenCount": {
+                "type": "integer",
+                "description": "Input tokens, including cached tokens."
+              },
+              "candidatesTokenCount": {
+                "type": "integer",
+                "description": "Tokens in generated candidates."
+              },
+              "thoughtsTokenCount": {
+                "type": "integer",
+                "description": "Tokens used for reasoning."
+              },
+              "cachedContentTokenCount": {
+                "type": "integer",
+                "description": "Cached portion of the prompt."
+              },
+              "totalTokenCount": {
+                "type": "integer",
+                "description": "Total token count reported for the request."
+              },
+              "promptTokensDetails": {
+                "type": "array",
+                "description": "Input tokens by modality.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "modality": {
+                      "type": "string",
+                      "description": "Input modality, such as `TEXT` or `IMAGE`."
+                    },
+                    "tokenCount": {
+                      "type": "integer",
+                      "description": "Token count for this modality."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "OpenAI-compatible error returned by the platform API.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message",
+              "type"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation."
+              },
+              "type": {
+                "type": "string",
+                "description": "Error category."
+              },
+              "param": {
+                "type": "string",
+                "description": "Request parameter associated with the error, if any.",
+                "nullable": true
+              },
+              "code": {
+                "type": "string",
+                "description": "Error code, when available.",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
