@@ -27,7 +27,6 @@
         "summary": "创建响应",
         "description": "使用 baze平台的 `/v1/responses` 统一接口处理文本、图片和多轮对话。你可以根据识图、推理和工具调用需求选择模型。平台不支持 `/v1/responses/compact`。\n\n在 `input` 中传入字符串或消息数组。继续对话时，可将上次响应的 `id` 填入 `previous_response_id`，也可将上次 `output` 中的消息、推理项和工具调用项放入本轮 `input`。\n\n开启 `stream` 后，按 `sequence_number` 顺序处理 SSE 事件。收到 `response.completed`、`response.incomplete` 或 `response.failed` 时结束读取。",
         "operationId": "createResponse",
-        "x-capability": "chat",
         "tags": [
           "Responses"
         ],

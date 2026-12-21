@@ -23,7 +23,6 @@
         "summary": "Claude Messages API",
         "description": "Send single or multi-turn conversations to the baze platform in Claude Messages format. The `claude-*` models listed here support image input (`vision`), extended thinking (`thinking`), tool calls and prompt caching.\n\nSend `Authorization: Bearer <token>` or `x-api-key: <token>`. If you send both, `x-api-key` takes precedence.\n\nUse `temperature` in `[0.0, 1.0]` for native Claude models that accept sampling controls. Some compatible models allow `[0, 2)`.\n\nMessage processing errors use `{\"type\":\"error\",\"error\":{\"type\":\"…\",\"message\":\"…\"}}`. A `401` or `403` during authentication or model selection may instead return an OpenAI-style `error` object with `message`, `type`, `param` and `code`.",
         "operationId": "createClaudeMessage",
-        "x-capability": "chat",
         "tags": [
           "Claude Messages"
         ],

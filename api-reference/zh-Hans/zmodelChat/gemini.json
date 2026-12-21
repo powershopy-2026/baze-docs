@@ -23,7 +23,6 @@
         "summary": "Gemini 原生接口",
         "description": "在 baze平台使用 Gemini 原生格式生成文本。在路径中选择模型和生成动作。 如需一次返回完整 JSON，请用 `:generateContent` 并省略 `alt`。如需流式输出，推荐使用 `:streamGenerateContent?alt=sse`。\n\n运行 Python 示例前，请把平台令牌写入环境变量 `BAZE_API_KEY`。在**试一试**中选择 **cURL**，即可查看 `model`、`action` 和 `alt` 变化后的请求地址。\n\n建议用请求头 `x-goog-api-key: <token>` 或 `Authorization: Bearer <token>` 鉴权。也支持 `?key=<token>`，但令牌会出现在 URL 中。同时提供多种凭据时，优先级为 `x-goog-api-key` > `?key=` > `Authorization`。\n\n按 `data: <GeminiChatResponse JSON>\\n\\n` 逐帧解析 SSE。没有 `event:` 行和 `[DONE]` 结束标记。末帧包含累计 `usageMetadata`，连接关闭时结束读取。\n\n平台接口统一返回 OpenAI 风格错误体。请读取 `error.message`、`error.type`、`error.param` 和 `error.code`，不要按 Google RPC 格式读取 `error.status`。\n\n平台不支持 `:embedContent`、`:batchEmbedContents`、`:countTokens` 和 `/v1/models/*`。",
         "operationId": "generateGeminiContent",
-        "x-capability": "chat",
         "tags": [
           "Gemini"
         ],

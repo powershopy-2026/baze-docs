@@ -27,7 +27,6 @@
         "summary": "Create response",
         "description": "Use the unified `/v1/responses` endpoint on the baze platform for text, images and multi-turn conversations. Choose a model that supports your input type, reasoning settings and tools. The platform does not support `/v1/responses/compact`.\n\nPass a string or a message array in `input`. To continue a conversation, set `previous_response_id` to the previous response’s `id`, or include messages, reasoning items and tool calls from its `output` in the next `input`.\n\nWith `stream` enabled, process SSE events in `sequence_number` order. Handle all three terminal events, `response.completed`, `response.incomplete` and `response.failed`.",
         "operationId": "createResponse",
-        "x-capability": "chat",
         "tags": [
           "Responses"
         ],

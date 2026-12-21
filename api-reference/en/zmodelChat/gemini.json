@@ -23,7 +23,6 @@
         "summary": "Gemini API",
         "description": "Generate text on the baze platform using Gemini’s native request format. Choose a model and an action in the path. For a single JSON response, use `:generateContent` without `alt`. For streaming, use `:streamGenerateContent?alt=sse`.\n\nSet `BAZE_API_KEY` to your platform token for the Python examples. In **Try it**, select **cURL** to see the URL update as you change `model`, `action` and `alt`.\n\nSend `x-goog-api-key: <token>` or `Authorization: Bearer <token>`. Prefer a header to `?key=<token>` to keep the token out of URLs. If you send multiple credentials, the platform checks `x-goog-api-key` first, then `?key=`, then `Authorization`.\n\nRead each SSE frame as `data: <GeminiChatResponse JSON>\\n\\n`. There is no `event:` line or `[DONE]` marker. Read cumulative `usageMetadata` from the final frame and stop when the stream closes.\n\nThe platform API returns OpenAI-style errors. Read `error.message`, `error.type`, `error.param` and `error.code`. Do not rely on the Google RPC field `error.status`.\n\nThe platform does not support `:embedContent`, `:batchEmbedContents`, `:countTokens` or `/v1/models/*`.",
         "operationId": "generateGeminiContent",
-        "x-capability": "chat",
         "tags": [
           "Gemini"
         ],
