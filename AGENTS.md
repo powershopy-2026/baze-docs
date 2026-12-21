@@ -31,7 +31,7 @@
 - Do not paste raw OpenAPI descriptions into MDX without adding platform context
 - Keep Chinese and English page structures aligned
 
-## Content boundaries
+## Documentation scope
 
 - Document only fields and behaviors that `baze平台` already supports publicly
 - Do not promise unsupported MiniMax fields or compatibility modes
