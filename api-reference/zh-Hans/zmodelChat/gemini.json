@@ -88,7 +88,7 @@
                         "role": "user",
                         "parts": [
                           {
-                            "text": "What is the capital of France?"
+                            "text": "法国的首都是哪里？"
                           }
                         ]
                       }
@@ -103,7 +103,7 @@
                         "role": "user",
                         "parts": [
                           {
-                            "text": "Extract the city from “Paris, France”."
+                            "text": "从“法国巴黎”中提取城市。"
                           }
                         ]
                       }
@@ -144,7 +144,7 @@
                         "role": "model",
                         "parts": [
                           {
-                            "text": "Paris."
+                            "text": "巴黎。"
                           }
                         ]
                       },
@@ -171,7 +171,7 @@
                   "type": "string",
                   "description": "按 `data: <GeminiChatResponse JSON>\\n\\n` 逐帧解析 SSE。没有 `event:` 行和 `[DONE]` 结束标记。末帧包含累计 `usageMetadata`，连接关闭时结束读取。"
                 },
-                "example": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Paris\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\".\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":5,\"cachedContentTokenCount\":0,\"totalTokenCount\":20,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":12}]}}\n\n"
+                "example": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"巴黎\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"。\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":5,\"cachedContentTokenCount\":0,\"totalTokenCount\":20,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":12}]}}\n\n"
               }
             }
           },
@@ -264,12 +264,12 @@
           {
             "lang": "python",
             "label": "generateContent",
-            "source": "import os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:generateContent\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"What is the capital of France?\"}]}\n    ]\n}\n\nresponse = requests.post(url, headers=headers, json=body)\nresponse.raise_for_status()\nprint(response.json())"
+            "source": "import os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:generateContent\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"法国的首都是哪里？\"}]}\n    ]\n}\n\nresponse = requests.post(url, headers=headers, json=body)\nresponse.raise_for_status()\nprint(response.json())"
           },
           {
             "lang": "python",
             "label": "streamGenerateContent",
-            "source": "import json\nimport os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"What is the capital of France?\"}]}\n    ]\n}\n\nwith requests.post(url, headers=headers, json=body, stream=True) as response:\n    response.raise_for_status()\n    for line in response.iter_lines():\n        if line.startswith(b\"data: \"):\n            print(json.loads(line[6:]))"
+            "source": "import json\nimport os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"法国的首都是哪里？\"}]}\n    ]\n}\n\nwith requests.post(url, headers=headers, json=body, stream=True) as response:\n    response.raise_for_status()\n    for line in response.iter_lines():\n        if line.startswith(b\"data: \"):\n            print(json.loads(line[6:]))"
           }
         ]
       }
@@ -739,6 +739,7 @@
           },
           "executableCode": {
             "type": "object",
+            "description": "模型为 `codeExecution` 工具生成的代码。",
             "required": [
               "language",
               "code"
@@ -746,6 +747,7 @@
             "properties": {
               "language": {
                 "type": "string",
+                "description": "生成代码所用的编程语言。",
                 "enum": [
                   "PYTHON"
                 ]
@@ -758,12 +760,14 @@
           },
           "codeExecutionResult": {
             "type": "object",
+            "description": "对应 `executableCode` 片段的代码执行结果。",
             "required": [
               "outcome"
             ],
             "properties": {
               "outcome": {
                 "type": "string",
+                "description": "代码执行状态，表示执行成功、失败或超时。",
                 "enum": [
                   "OUTCOME_OK",
                   "OUTCOME_FAILED",
@@ -778,6 +782,7 @@
           },
           "mediaResolution": {
             "type": "object",
+            "description": "设置模型处理此片段中输入媒体时使用的分辨率。",
             "properties": {
               "level": {
                 "type": "string",

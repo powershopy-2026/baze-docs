@@ -42,7 +42,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "What is the capital of France? Reply with the city name."
+                        "content": "法国的首都是哪里？只回复城市名。"
                       }
                     ]
                   }
@@ -54,7 +54,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "What is the capital of France? Reply with the city name."
+                        "content": "法国的首都是哪里？只回复城市名。"
                       }
                     ],
                     "reasoning_effort": "medium",
@@ -74,7 +74,7 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "What color is this image?"
+                            "text": "这张图片是什么颜色？"
                           },
                           {
                             "type": "image_url",
@@ -94,7 +94,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "What is the weather in Paris?"
+                        "content": "巴黎天气怎么样？"
                       }
                     ],
                     "tools": [
@@ -102,7 +102,7 @@
                         "type": "function",
                         "function": {
                           "name": "get_weather",
-                          "description": "Get the current weather in a city.",
+                          "description": "查询城市当前的天气。",
                           "parameters": {
                             "type": "object",
                             "properties": {
@@ -128,7 +128,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "Extract the city from “Paris, France”."
+                        "content": "从“法国巴黎”中提取城市。"
                       }
                     ],
                     "response_format": {
@@ -174,8 +174,8 @@
                       "index": 0,
                       "message": {
                         "role": "assistant",
-                        "content": "Paris",
-                        "reasoning_content": "France’s capital is Paris.",
+                        "content": "巴黎",
+                        "reasoning_content": "法国的首都是巴黎。",
                         "tool_calls": []
                       },
                       "finish_reason": "stop"
@@ -199,7 +199,7 @@
                   "type": "string",
                   "description": "逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
                 },
-                "example": "data: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Paris\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[],\"usage\":{\"prompt_tokens\":16,\"completion_tokens\":7,\"total_tokens\":23,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}\n\ndata: [DONE]\n\n"
+                "example": "data: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"巴黎\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[],\"usage\":{\"prompt_tokens\":16,\"completion_tokens\":7,\"total_tokens\":23,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}\n\ndata: [DONE]\n\n"
               }
             }
           },
@@ -943,7 +943,7 @@
           "type": "function",
           "function": {
             "name": "get_weather",
-            "arguments": "{\"city\":\"Paris\"}"
+            "arguments": "{\"city\":\"巴黎\"}"
           }
         }
       },

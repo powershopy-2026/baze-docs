@@ -739,6 +739,7 @@
           },
           "executableCode": {
             "type": "object",
+            "description": "Code the model generates for the `codeExecution` tool.",
             "required": [
               "language",
               "code"
@@ -746,6 +747,7 @@
             "properties": {
               "language": {
                 "type": "string",
+                "description": "Programming language of the generated code.",
                 "enum": [
                   "PYTHON"
                 ]
@@ -758,12 +760,14 @@
           },
           "codeExecutionResult": {
             "type": "object",
+            "description": "Execution result for the corresponding `executableCode` part.",
             "required": [
               "outcome"
             ],
             "properties": {
               "outcome": {
                 "type": "string",
+                "description": "Whether execution succeeded, failed or timed out.",
                 "enum": [
                   "OUTCOME_OK",
                   "OUTCOME_FAILED",
@@ -778,6 +782,7 @@
           },
           "mediaResolution": {
             "type": "object",
+            "description": "Set the resolution the model uses to process media in this part.",
             "properties": {
               "level": {
                 "type": "string",
