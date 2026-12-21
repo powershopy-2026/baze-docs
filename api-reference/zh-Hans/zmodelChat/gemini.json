@@ -88,7 +88,7 @@
                         "role": "user",
                         "parts": [
                           {
-                            "text": "法国的首都是哪里？"
+                            "text": "What is the capital of France?"
                           }
                         ]
                       }
@@ -103,7 +103,7 @@
                         "role": "user",
                         "parts": [
                           {
-                            "text": "从“法国巴黎”中提取城市。"
+                            "text": "Extract the city from “Paris, France”."
                           }
                         ]
                       }
@@ -144,7 +144,7 @@
                         "role": "model",
                         "parts": [
                           {
-                            "text": "巴黎。"
+                            "text": "Paris."
                           }
                         ]
                       },
@@ -171,7 +171,7 @@
                   "type": "string",
                   "description": "按 `data: <GeminiChatResponse JSON>\\n\\n` 逐帧解析 SSE。没有 `event:` 行和 `[DONE]` 结束标记。末帧包含累计 `usageMetadata`，连接关闭时结束读取。"
                 },
-                "example": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"巴黎\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"。\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":5,\"cachedContentTokenCount\":0,\"totalTokenCount\":20,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":12}]}}\n\n"
+                "example": "data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\"Paris\"}]}}]}\n\ndata: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":\".\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":12,\"candidatesTokenCount\":3,\"thoughtsTokenCount\":5,\"cachedContentTokenCount\":0,\"totalTokenCount\":20,\"promptTokensDetails\":[{\"modality\":\"TEXT\",\"tokenCount\":12}]}}\n\n"
               }
             }
           },
@@ -264,12 +264,12 @@
           {
             "lang": "python",
             "label": "generateContent",
-            "source": "import os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:generateContent\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"法国的首都是哪里？\"}]}\n    ]\n}\n\nresponse = requests.post(url, headers=headers, json=body)\nresponse.raise_for_status()\nprint(response.json())"
+            "source": "import os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:generateContent\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"What is the capital of France?\"}]}\n    ]\n}\n\nresponse = requests.post(url, headers=headers, json=body)\nresponse.raise_for_status()\nprint(response.json())"
           },
           {
             "lang": "python",
             "label": "streamGenerateContent",
-            "source": "import json\nimport os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"法国的首都是哪里？\"}]}\n    ]\n}\n\nwith requests.post(url, headers=headers, json=body, stream=True) as response:\n    response.raise_for_status()\n    for line in response.iter_lines():\n        if line.startswith(b\"data: \"):\n            print(json.loads(line[6:]))"
+            "source": "import json\nimport os\n\nimport requests\n\nurl = \"https://baze-api.powerbuyin.top/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse\"\nheaders = {\"Authorization\": \"Bearer \" + os.environ[\"BAZE_API_KEY\"]}\nbody = {\n    \"contents\": [\n        {\"role\": \"user\", \"parts\": [{\"text\": \"What is the capital of France?\"}]}\n    ]\n}\n\nwith requests.post(url, headers=headers, json=body, stream=True) as response:\n    response.raise_for_status()\n    for line in response.iter_lines():\n        if line.startswith(b\"data: \"):\n            print(json.loads(line[6:]))"
           }
         ]
       }
@@ -335,41 +335,55 @@
             "properties": {
               "temperature": {
                 "type": "number",
-                "description": "控制采样随机性。"
+                "description": "设置采样随机性，范围为 0 到 2。Gemini 3.6 Flash 及更新模型会忽略此设置，且不报错。",
+                "minimum": 0,
+                "maximum": 2
               },
               "topP": {
                 "type": "number",
-                "description": "核采样的累积概率阈值。"
+                "description": "设置核采样的累积概率阈值，范围为 0 到 1。Gemini 3.6 Flash 及更新模型会忽略此设置，且不报错。",
+                "minimum": 0,
+                "maximum": 1
               },
               "topK": {
                 "type": "integer",
-                "description": "仅从概率最高的前 K 个 token 中采样。"
+                "description": "在支持 top-K 采样的模型上，每步只从概率最高的 K 个 token 中采样。Gemini 3.6 Flash 及更新模型会忽略此设置，且不报错。",
+                "minimum": 1
               },
               "maxOutputTokens": {
                 "type": "integer",
-                "description": "每个候选结果的输出 token 上限。"
+                "description": "每个候选结果的输出 token 上限。",
+                "minimum": 1
               },
               "candidateCount": {
                 "type": "integer",
-                "description": "请求生成的候选数量，具体取决于模型。"
+                "description": "要生成的候选回复数。省略时默认生成一个。是否支持多个候选回复取决于模型。",
+                "minimum": 1
               },
               "stopSequences": {
                 "type": "array",
-                "description": "命中任一序列时停止生成。",
+                "description": "最多设置 5 个停止序列。匹配任一序列时停止生成。",
                 "items": {
                   "type": "string"
-                }
+                },
+                "maxItems": 5
               },
               "responseMimeType": {
                 "type": "string",
-                "description": "如需结构化输出，请设置 `application/json`，并从下方两种 schema 字段中选择一个。"
+                "description": "生成 JSON 时选择 `application/json`，只返回一个枚举值时选择 `text/x.enum`。下方两个 Schema 字段最多选填一个。",
+                "enum": [
+                  "text/plain",
+                  "application/json",
+                  "text/x.enum"
+                ]
               },
               "responseSchema": {
                 "type": "object",
-                "description": "使用 Gemini 格式定义 JSON 响应结构。",
+                "description": "使用已有的 Gemini 格式 Schema 时填写。新接入建议优先使用 `responseJsonSchema`。",
                 "x-valid-when": {
                   "responseMimeType": [
-                    "application/json"
+                    "application/json",
+                    "text/x.enum"
                   ]
                 },
                 "additionalProperties": true
@@ -379,7 +393,8 @@
                 "description": "使用 JSON Schema 定义响应结构。设置后请省略 `responseSchema`。",
                 "x-valid-when": {
                   "responseMimeType": [
-                    "application/json"
+                    "application/json",
+                    "text/x.enum"
                   ]
                 },
                 "additionalProperties": true
@@ -406,12 +421,44 @@
                   },
                   "thinkingBudget": {
                     "type": "integer",
-                    "description": "推理 token 预算。"
+                    "description": "在支持的模型上，`-1` 表示动态预算，`0` 表示关闭思考，正整数表示 token 上限。使用 `thinkingLevel` 时请省略。",
+                    "minimum": -1
                   },
                   "thinkingLevel": {
                     "type": "string",
-                    "description": "所选模型支持的推理强度。"
+                    "description": "Gemini 3 及更新模型建议使用此字段。选择模型支持的档位，与 `thinkingBudget` 二选一。",
+                    "enum": [
+                      "MINIMAL",
+                      "LOW",
+                      "MEDIUM",
+                      "HIGH",
+                      "XHIGH"
+                    ]
                   }
+                }
+              },
+              "mediaResolution": {
+                "type": "string",
+                "description": "处理输入媒体时使用的默认分辨率。",
+                "enum": [
+                  "MEDIA_RESOLUTION_LOW",
+                  "MEDIA_RESOLUTION_MEDIUM",
+                  "MEDIA_RESOLUTION_HIGH"
+                ]
+              },
+              "responseLogprobs": {
+                "type": "boolean",
+                "description": "请求返回生成 token 的对数概率。"
+              },
+              "logprobs": {
+                "type": "integer",
+                "description": "当 `responseLogprobs` 为 `true` 时，指定每个位置返回的候选 token 数量，范围为 0 到 20。",
+                "minimum": 0,
+                "maximum": 20,
+                "x-valid-when": {
+                  "responseLogprobs": [
+                    true
+                  ]
                 }
               }
             }
@@ -427,12 +474,18 @@
               ],
               "properties": {
                 "category": {
-                  "type": "string",
-                  "description": "安全类别。"
+                  "$ref": "#/components/schemas/GeminiHarmCategory"
                 },
                 "threshold": {
                   "type": "string",
-                  "description": "拦截阈值。"
+                  "description": "拦截阈值。",
+                  "enum": [
+                    "BLOCK_LOW_AND_ABOVE",
+                    "BLOCK_MEDIUM_AND_ABOVE",
+                    "BLOCK_ONLY_HIGH",
+                    "BLOCK_NONE",
+                    "OFF"
+                  ]
                 }
               }
             }
@@ -449,7 +502,8 @@
                   "items": {
                     "type": "object",
                     "required": [
-                      "name"
+                      "name",
+                      "description"
                     ],
                     "properties": {
                       "name": {
@@ -462,14 +516,39 @@
                       },
                       "parameters": {
                         "type": "object",
-                        "description": "函数参数结构。"
+                        "description": "函数参数的 Gemini 格式 Schema。使用 `parametersJsonSchema` 时请省略。",
+                        "additionalProperties": true
+                      },
+                      "parametersJsonSchema": {
+                        "type": "object",
+                        "description": "函数参数的 JSON Schema。与 `parameters` 二选一。",
+                        "additionalProperties": true
+                      },
+                      "response": {
+                        "type": "object",
+                        "description": "返回值的 Gemini 格式 Schema。使用 `responseJsonSchema` 时请省略。",
+                        "additionalProperties": true
+                      },
+                      "responseJsonSchema": {
+                        "type": "object",
+                        "description": "返回值的 JSON Schema。与 `response` 二选一。",
+                        "additionalProperties": true
+                      },
+                      "behavior": {
+                        "type": "string",
+                        "description": "控制双向会话中的函数是否阻塞。调用 `generateContent` 和 `streamGenerateContent` 时请省略。",
+                        "enum": [
+                          "BLOCKING",
+                          "NON_BLOCKING"
+                        ]
                       }
                     }
                   }
                 },
                 "googleSearch": {
                   "type": "object",
-                  "description": "模型支持时可启用 Google 搜索。"
+                  "description": "模型支持时可启用 Google 搜索。",
+                  "additionalProperties": true
                 },
                 "codeExecution": {
                   "type": "object",
@@ -491,20 +570,32 @@
                 "properties": {
                   "mode": {
                     "type": "string",
-                    "description": "函数调用模式，如 `AUTO`、`ANY` 或 `NONE`。"
+                    "description": "`AUTO` 由模型选择，`ANY` 要求调用函数，`NONE` 禁止调用，`VALIDATED` 允许返回文本或通过 Schema 校验的函数调用。",
+                    "enum": [
+                      "AUTO",
+                      "ANY",
+                      "NONE",
+                      "VALIDATED"
+                    ]
                   },
                   "allowedFunctionNames": {
                     "type": "array",
-                    "description": "仅允许调用列表中的已声明函数。",
+                    "description": "仅在 `ANY` 或 `VALIDATED` 模式下，将调用范围限定为这些已声明的函数。",
                     "items": {
                       "type": "string"
+                    },
+                    "x-valid-when": {
+                      "mode": [
+                        "ANY",
+                        "VALIDATED"
+                      ]
                     }
                   }
                 }
               },
               "includeServerSideToolInvocations": {
                 "type": "boolean",
-                "description": "请求返回服务端工具调用详情。"
+                "description": "在回复内容中附上服务端的工具调用及其结果（如有）。"
               }
             }
           },
@@ -573,7 +664,6 @@
             "type": "object",
             "description": "引用模型可读取的文件。",
             "required": [
-              "mimeType",
               "fileUri"
             ],
             "properties": {
@@ -601,6 +691,10 @@
               "args": {
                 "type": "object",
                 "description": "模型生成的函数参数。"
+              },
+              "id": {
+                "type": "string",
+                "description": "本次函数调用的标识。"
               }
             }
           },
@@ -619,12 +713,104 @@
               "response": {
                 "type": "object",
                 "description": "以 JSON 对象表示的执行结果。"
+              },
+              "id": {
+                "type": "string",
+                "description": "如有对应的 `functionCall.id`，请原样回传。"
+              },
+              "willContinue": {
+                "type": "boolean",
+                "description": "非阻塞调用还有后续结果时设为 `true`。"
+              },
+              "scheduling": {
+                "type": "string",
+                "description": "将非阻塞函数结果提供给模型的时机。",
+                "enum": [
+                  "SILENT",
+                  "WHEN_IDLE",
+                  "INTERRUPT"
+                ]
               }
             }
           },
           "thoughtSignature": {
             "type": "string",
             "description": "回传模型消息时，请将签名原样保留在对应片段中。"
+          },
+          "executableCode": {
+            "type": "object",
+            "required": [
+              "language",
+              "code"
+            ],
+            "properties": {
+              "language": {
+                "type": "string",
+                "enum": [
+                  "PYTHON"
+                ]
+              },
+              "code": {
+                "type": "string",
+                "description": "模型生成的待执行代码。"
+              }
+            }
+          },
+          "codeExecutionResult": {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "OUTCOME_OK",
+                  "OUTCOME_FAILED",
+                  "OUTCOME_DEADLINE_EXCEEDED"
+                ]
+              },
+              "output": {
+                "type": "string",
+                "description": "执行输出或错误信息。"
+              }
+            }
+          },
+          "mediaResolution": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "description": "在支持的模型上，单独设置此片段的分辨率。",
+                "enum": [
+                  "MEDIA_RESOLUTION_LOW",
+                  "MEDIA_RESOLUTION_MEDIUM",
+                  "MEDIA_RESOLUTION_HIGH",
+                  "MEDIA_RESOLUTION_ULTRA_HIGH"
+                ]
+              }
+            }
+          },
+          "videoMetadata": {
+            "type": "object",
+            "properties": {
+              "startOffset": {
+                "type": "string",
+                "description": "相对于视频起点的开始偏移量，例如 `1.5s`。"
+              },
+              "endOffset": {
+                "type": "string",
+                "description": "相对于视频起点的结束偏移量，例如 `8s`。"
+              },
+              "fps": {
+                "type": "number",
+                "description": "每秒采样帧数，须大于 0 且不超过 24。",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 24
+              }
+            },
+            "description": "仅在通过 `inlineData` 或 `fileData` 传入视频时使用。"
           }
         }
       },
@@ -646,22 +832,56 @@
                 },
                 "finishReason": {
                   "type": "string",
-                  "description": "停止原因，如 `STOP`、`MAX_TOKENS` 或 `SAFETY`。"
+                  "description": "停止原因，如 `STOP`、`MAX_TOKENS` 或 `SAFETY`。",
+                  "enum": [
+                    "STOP",
+                    "MAX_TOKENS",
+                    "SAFETY",
+                    "RECITATION",
+                    "LANGUAGE",
+                    "OTHER",
+                    "BLOCKLIST",
+                    "PROHIBITED_CONTENT",
+                    "SPII",
+                    "MALFORMED_FUNCTION_CALL",
+                    "IMAGE_SAFETY",
+                    "IMAGE_PROHIBITED_CONTENT",
+                    "IMAGE_OTHER",
+                    "NO_IMAGE",
+                    "IMAGE_RECITATION",
+                    "UNEXPECTED_TOOL_CALL",
+                    "TOO_MANY_TOOL_CALLS",
+                    "MISSING_THOUGHT_SIGNATURE",
+                    "MALFORMED_RESPONSE",
+                    "ESCALATION",
+                    "PUP_LIMITED_DISABLED",
+                    "CONTINUATION"
+                  ]
                 },
                 "safetyRatings": {
                   "type": "array",
                   "description": "按类别列出的安全评级。",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "category": {
-                        "type": "string"
-                      },
-                      "probability": {
-                        "type": "string"
-                      }
-                    }
+                    "$ref": "#/components/schemas/GeminiSafetyRating"
                   }
+                },
+                "finishMessage": {
+                  "type": "string",
+                  "description": "生成停止的详细原因。"
+                },
+                "avgLogprobs": {
+                  "type": "number",
+                  "description": "生成 token 的平均对数概率。"
+                },
+                "groundingMetadata": {
+                  "type": "object",
+                  "description": "支持该候选回复的来源和依据。",
+                  "additionalProperties": true
+                },
+                "urlContextMetadata": {
+                  "type": "object",
+                  "description": "提示词中各网址的检索详情。",
+                  "additionalProperties": true
                 }
               }
             }
@@ -672,21 +892,20 @@
             "properties": {
               "blockReason": {
                 "type": "string",
-                "description": "提示词被拦截的原因。"
+                "description": "提示词被拦截的原因。",
+                "enum": [
+                  "SAFETY",
+                  "OTHER",
+                  "BLOCKLIST",
+                  "PROHIBITED_CONTENT",
+                  "IMAGE_SAFETY"
+                ]
               },
               "safetyRatings": {
                 "type": "array",
                 "description": "按类别列出的安全评级。",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "category": {
-                      "type": "string"
-                    },
-                    "probability": {
-                      "type": "string"
-                    }
-                  }
+                  "$ref": "#/components/schemas/GeminiSafetyRating"
                 }
               }
             }
@@ -719,20 +938,43 @@
                 "type": "array",
                 "description": "按输入类型统计的 token 数。",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "modality": {
-                      "type": "string",
-                      "description": "输入类型，如 `TEXT` 或 `IMAGE`。"
-                    },
-                    "tokenCount": {
-                      "type": "integer",
-                      "description": "此类型的 token 数。"
-                    }
-                  }
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
+                }
+              },
+              "toolUsePromptTokenCount": {
+                "type": "integer",
+                "description": "工具调用提示词的 token 数。"
+              },
+              "toolUsePromptTokensDetails": {
+                "type": "array",
+                "description": "按模态统计工具调用提示词的 token 数。",
+                "items": {
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
+                }
+              },
+              "candidatesTokensDetails": {
+                "type": "array",
+                "description": "按模态统计候选回复的 token 数。",
+                "items": {
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
+                }
+              },
+              "cacheTokensDetails": {
+                "type": "array",
+                "description": "按模态统计缓存输入的 token 数。",
+                "items": {
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
                 }
               }
             }
+          },
+          "modelVersion": {
+            "type": "string",
+            "description": "生成此次回复的模型版本。"
+          },
+          "responseId": {
+            "type": "string",
+            "description": "本次回复的标识。"
           }
         }
       },
@@ -769,6 +1011,62 @@
                 "nullable": true
               }
             }
+          }
+        }
+      },
+      "GeminiHarmCategory": {
+        "type": "string",
+        "description": "安全类别。",
+        "enum": [
+          "HARM_CATEGORY_HARASSMENT",
+          "HARM_CATEGORY_HATE_SPEECH",
+          "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+          "HARM_CATEGORY_DANGEROUS_CONTENT",
+          "HARM_CATEGORY_JAILBREAK"
+        ]
+      },
+      "GeminiSafetyRating": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/GeminiHarmCategory"
+          },
+          "probability": {
+            "type": "string",
+            "description": "预计发生危害的可能性。",
+            "enum": [
+              "NEGLIGIBLE",
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "是否因该类别触发拦截。"
+          }
+        }
+      },
+      "GeminiModality": {
+        "type": "string",
+        "description": "内容模态。",
+        "enum": [
+          "TEXT",
+          "IMAGE",
+          "VIDEO",
+          "AUDIO",
+          "DOCUMENT"
+        ]
+      },
+      "GeminiModalityTokenCount": {
+        "type": "object",
+        "properties": {
+          "modality": {
+            "$ref": "#/components/schemas/GeminiModality"
+          },
+          "tokenCount": {
+            "type": "integer",
+            "description": "此类型的 token 数。"
           }
         }
       }

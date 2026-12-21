@@ -3,7 +3,7 @@
   "info": {
     "title": "Chat Completions API",
     "version": "1.0.0",
-    "description": "Send a conversation to the baze platform using the OpenAI Chat Completions format. All 22 models below support image understanding (`vision`), reasoning (`thinking`), streaming and function calls.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-5-5`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`\n\n`claude-fable-5` ignores `temperature`, `top_p` and `top_k` on this endpoint. For `gpt-6-luna`, set `reasoning_effort` and omit `thinking`. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
+    "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 22 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-5-5`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`\n\nFor `gpt-6-luna`, omit `thinking` and `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature`, `top_p` and `top_k` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/v1/chat/completions": {
       "post": {
         "summary": "Chat Completions API",
-        "description": "Send a conversation to the baze platform using the OpenAI Chat Completions format. All 22 models below support image understanding (`vision`), reasoning (`thinking`), streaming and function calls.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-5-5`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`\n\n`claude-fable-5` ignores `temperature`, `top_p` and `top_k` on this endpoint. For `gpt-6-luna`, set `reasoning_effort` and omit `thinking`. The platform does not support the legacy `/v1/completions` endpoint.",
+        "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 22 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-5-5`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`\n\nFor `gpt-6-luna`, omit `thinking` and `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature`, `top_p` and `top_k` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.",
         "operationId": "createChatCompletion",
         "x-capability": "chat",
         "tags": [
@@ -352,7 +352,7 @@
             "properties": {
               "include_usage": {
                 "type": "boolean",
-                "description": "Return total token usage in a final JSON chunk with empty `choices`, before `data: [DONE]`."
+                "description": "Set to `true` to receive total token usage in a final JSON chunk with empty `choices` before `data: [DONE]`."
               }
             },
             "x-valid-when": {
@@ -363,57 +363,72 @@
           },
           "max_completion_tokens": {
             "type": "integer",
-            "description": "Limit generated tokens, including reasoning tokens on models that count them. Use only one token limit.",
-            "minimum": 1
-          },
-          "max_tokens": {
-            "type": "integer",
-            "description": "Alternative output limit for models that use `max_tokens`.",
+            "description": "Limit the total number of generated tokens, including visible output and reasoning tokens.",
             "minimum": 1,
-            "maximum": 1073741823
+            "nullable": true
           },
           "temperature": {
             "type": "number",
-            "description": "Controls sampling randomness. Adjust either `temperature` or `top_p` first."
+            "description": "Control sampling randomness from 0 to 2. Native Claude uses a range of 0 to 1. `claude-fable-5` ignores this field. Omit it for reasoning models.",
+            "minimum": 0,
+            "maximum": 2,
+            "nullable": true
           },
           "top_p": {
             "type": "number",
-            "description": "Cumulative probability threshold for nucleus sampling."
+            "description": "Set the cumulative probability threshold from 0 to 1. Adjust either `top_p` or `temperature`. Omit both for reasoning models.",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
           },
           "top_k": {
             "type": "integer",
-            "description": "Limit sampling to the K most likely tokens, when supported."
+            "description": "Cross-model compatibility extension outside the OpenAI standard. Limit sampling to the K most likely tokens on compatible models. `claude-fable-5` ignores this field.",
+            "minimum": 1
           },
           "stop": {
-            "description": "Stop generation at a matching string.",
+            "description": "Stop at the first matching string. Supply one string or up to four strings in an array. Omit this field for `gpt-6-luna` and other models that reject stop sequences.",
             "oneOf": [
               {
-                "type": "string"
+                "type": "string",
+                "nullable": true
               },
               {
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "minItems": 1,
+                "maxItems": 4
               }
             ]
           },
           "n": {
             "type": "integer",
-            "description": "Number of reply choices to request. Each choice contributes to usage.",
-            "minimum": 1
+            "description": "Omit to generate one choice. Some newer models reject an explicit value, even `1`. Each choice contributes to usage.",
+            "minimum": 1,
+            "maximum": 128,
+            "nullable": true
           },
           "presence_penalty": {
             "type": "number",
-            "description": "Adjust the likelihood of reusing a token."
+            "description": "Adjust the likelihood of reusing a token. Use a value from -2 to 2. Defaults to `0`.",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
           },
           "frequency_penalty": {
             "type": "number",
-            "description": "Adjust the likelihood of a token based on its frequency."
+            "description": "Adjust the likelihood of a token based on its frequency. Use a value from -2 to 2. Defaults to `0`.",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
           },
           "seed": {
             "type": "integer",
-            "description": "Sampling seed. Results may vary even with the same seed."
+            "description": "Beta sampling seed. Using the same seed does not guarantee identical results.",
+            "format": "int64",
+            "nullable": true
           },
           "tools": {
             "type": "array",
@@ -427,7 +442,7 @@
           },
           "parallel_tool_calls": {
             "type": "boolean",
-            "description": "Allow multiple tool calls in a single turn when supported."
+            "description": "Allow multiple tool calls in one turn. Applies only when you supply `tools` and defaults to `true` on supported models."
           },
           "response_format": {
             "type": "object",
@@ -454,7 +469,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Schema name."
+                    "description": "Schema name.",
+                    "maxLength": 64
                   },
                   "description": {
                     "type": "string",
@@ -462,11 +478,13 @@
                   },
                   "schema": {
                     "type": "object",
-                    "description": "JSON Schema describing the result."
+                    "description": "JSON Schema describing the result.",
+                    "additionalProperties": true
                   },
                   "strict": {
                     "type": "boolean",
-                    "description": "Request strict schema adherence when available."
+                    "description": "Require the response to match the schema. Defaults to `false`.",
+                    "nullable": true
                   }
                 },
                 "x-valid-when": {
@@ -479,29 +497,143 @@
           },
           "reasoning_effort": {
             "type": "string",
-            "description": "Set reasoning effort, for example `medium`. Use this field for `gpt-6-luna` and omit `thinking`."
-          },
-          "reasoning": {
-            "type": "object",
-            "description": "Use the nested reasoning settings only on models that accept this format.",
-            "properties": {
-              "effort": {
-                "type": "string",
-                "description": "Reasoning effort level."
-              }
+            "description": "The recommended options narrow by model family. Omit this field to use the model default and avoid conflicts with `temperature` or `top_p`. Anthropic’s OpenAI compatibility API ignores this field. The baze platform offers `max` as a confirmed extension for GPT-6 models. It forwards the string without checking each model’s levels, so the model may reject a value.",
+            "enum": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "nullable": true,
+            "x-valid-when": {
+              "model": [
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-5.2",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.1-terra",
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen"
+              ]
+            },
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gpt-5.2"
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6-luna",
+                      "gpt-6-sol",
+                      "gpt-6.1-terra"
+                    ]
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6-astra",
+                      "gpt-6.1-sol"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-3.5-flash"
+                  },
+                  "set_options": [
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-3.1-pro",
+                      "gemini-3.8-flash"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-4-hydrogen"
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                }
+              ]
             }
           },
           "thinking": {
             "type": "object",
-            "description": "Model-specific thinking settings. Choose the reasoning control your model accepts.",
+            "description": "Cross-model compatibility extension outside the OpenAI standard. Use only on compatible models. For OpenAI models, omit `thinking` and use `reasoning_effort`.",
             "properties": {
               "type": {
                 "type": "string",
                 "enum": [
                   "enabled",
-                  "disabled"
+                  "disabled",
+                  "adaptive"
                 ],
-                "description": "Enable or disable extended thinking."
+                "description": "Enable or disable thinking, or let a compatible model adjust it with `adaptive`."
               },
               "budget_tokens": {
                 "type": "integer",
@@ -510,24 +642,57 @@
                   "type": [
                     "enabled"
                   ]
-                }
+                },
+                "minimum": 1
               }
             }
           },
-          "user": {
-            "type": "string",
-            "description": "An opaque identifier for your end user."
-          },
           "metadata": {
             "type": "object",
-            "description": "Application-defined key-value pairs.",
+            "description": "Attach up to 16 string pairs. Keys can contain up to 64 characters and values up to 512.",
             "additionalProperties": {
-              "type": "string"
-            }
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxProperties": 16,
+            "nullable": true
           },
           "store": {
             "type": "boolean",
-            "description": "Request storage of the completion on models that support it."
+            "description": "Request storage of the completion. The platform forwards this preference by default, subject to account and provider policies.",
+            "nullable": true
+          },
+          "verbosity": {
+            "type": "string",
+            "description": "Control the detail of the final answer on supported models.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "logprobs": {
+            "type": "boolean",
+            "description": "Return token log probabilities when the model supports them.",
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "integer",
+            "description": "When `logprobs` is `true`, choose how many likely tokens to return per position (0 to 20).",
+            "minimum": 0,
+            "maximum": 20,
+            "nullable": true,
+            "x-valid-when": {
+              "logprobs": [
+                true
+              ]
+            }
+          },
+          "prompt_cache_key": {
+            "type": "string",
+            "description": "Use a stable key to help reuse cached prompt prefixes across related requests.",
+            "nullable": true
           }
         }
       },
@@ -584,6 +749,20 @@
                 "tool"
               ]
             }
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the participant, useful for distinguishing messages with the same role."
+          },
+          "refusal": {
+            "type": "string",
+            "description": "Refusal text from a prior assistant reply.",
+            "nullable": true,
+            "x-valid-when": {
+              "role": [
+                "assistant"
+              ]
+            }
           }
         }
       },
@@ -631,16 +810,19 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "description": "Public image URL or Base64 data URI."
+                    "description": "Public image URL or Base64 data URI.",
+                    "format": "uri"
                   },
                   "detail": {
                     "type": "string",
                     "enum": [
                       "auto",
                       "low",
-                      "high"
+                      "high",
+                      "original"
                     ],
-                    "description": "Image detail level, when supported."
+                    "description": "Image detail level, when supported.",
+                    "default": "auto"
                   }
                 }
               }
@@ -673,7 +855,11 @@
                   },
                   "format": {
                     "type": "string",
-                    "description": "Audio format, such as `wav`."
+                    "description": "Audio format, such as `wav`.",
+                    "enum": [
+                      "wav",
+                      "mp3"
+                    ]
                   }
                 }
               }
@@ -712,37 +898,9 @@
                 }
               }
             }
-          },
-          {
-            "title": "Video",
-            "type": "object",
-            "required": [
-              "type",
-              "video_url"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "video_url"
-                ]
-              },
-              "video_url": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "description": "URL of an accessible video."
-                  }
-                }
-              }
-            }
           }
         ],
-        "description": "Use one type per part. The listed models support images. Audio, file and video inputs require separate model support."
+        "description": "Use one payload per part. The listed models accept images. Audio and file support varies by model."
       },
       "ToolCall": {
         "type": "object",
@@ -810,7 +968,8 @@
             "properties": {
               "name": {
                 "type": "string",
-                "description": "Function name."
+                "description": "Function name.",
+                "maxLength": 64
               },
               "description": {
                 "type": "string",
@@ -818,7 +977,13 @@
               },
               "parameters": {
                 "type": "object",
-                "description": "JSON Schema for the arguments."
+                "description": "JSON Schema for the arguments.",
+                "additionalProperties": true
+              },
+              "strict": {
+                "type": "boolean",
+                "description": "Require arguments to match the function schema. Defaults to `false`.",
+                "nullable": true
               }
             }
           }
@@ -921,7 +1086,8 @@
                     },
                     "reasoning_content": {
                       "type": "string",
-                      "description": "Reasoning content, if the model returns it."
+                      "description": "Non-standard OpenAI compatibility field returned by some reasoning models.",
+                      "nullable": true
                     },
                     "tool_calls": {
                       "type": "array",
@@ -929,12 +1095,74 @@
                       "items": {
                         "$ref": "#/components/schemas/ToolCall"
                       }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "Refusal text, if any.",
+                      "nullable": true
+                    },
+                    "annotations": {
+                      "type": "array",
+                      "description": "Source citations in the reply, when available.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "url_citation"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "url_citation"
+                            ]
+                          },
+                          "url_citation": {
+                            "type": "object",
+                            "required": [
+                              "start_index",
+                              "end_index",
+                              "title",
+                              "url"
+                            ],
+                            "properties": {
+                              "start_index": {
+                                "type": "integer",
+                                "description": "First character of the citation."
+                              },
+                              "end_index": {
+                                "type": "integer",
+                                "description": "First character after the citation."
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Title of the source."
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "Source URL.",
+                                "format": "uri"
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 },
                 "finish_reason": {
                   "type": "string",
-                  "description": "Common values include `stop`, `length` and `tool_calls`."
+                  "description": "Reason generation stopped. `function_call` is a deprecated value.",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
                 }
               }
             }
@@ -999,7 +1227,8 @@
                     },
                     "reasoning_content": {
                       "type": "string",
-                      "description": "Reasoning content, if the model returns it."
+                      "description": "Non-standard OpenAI compatibility field returned by some reasoning models.",
+                      "nullable": true
                     },
                     "tool_calls": {
                       "type": "array",
@@ -1032,13 +1261,28 @@
                           }
                         }
                       }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "Refusal text, if any.",
+                      "nullable": true
                     }
                   }
                 },
                 "finish_reason": {
                   "type": "string",
-                  "description": "Common values include `stop`, `length` and `tool_calls`.",
-                  "nullable": true
+                  "description": "Reason generation stopped. `function_call` is a deprecated value.",
+                  "nullable": true,
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
                 }
               }
             }
@@ -1070,6 +1314,22 @@
               "cached_tokens": {
                 "type": "integer",
                 "description": "Input tokens served from cache."
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "Text input tokens."
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "Audio input tokens."
+              },
+              "image_tokens": {
+                "type": "integer",
+                "description": "Image input tokens."
+              },
+              "cache_write_tokens": {
+                "type": "integer",
+                "description": "Input tokens written to the cache."
               }
             }
           },
@@ -1079,6 +1339,22 @@
               "reasoning_tokens": {
                 "type": "integer",
                 "description": "Tokens used for reasoning."
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "Text output tokens."
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "Audio output tokens."
+              },
+              "accepted_prediction_tokens": {
+                "type": "integer",
+                "description": "Predicted tokens included in the reply."
+              },
+              "rejected_prediction_tokens": {
+                "type": "integer",
+                "description": "Predicted tokens excluded from the reply."
               }
             }
           }
@@ -1119,6 +1395,87 @@
             }
           }
         }
+      },
+      "ChatTokenLogprob": {
+        "type": "object",
+        "required": [
+          "token",
+          "logprob",
+          "top_logprobs"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token text."
+          },
+          "logprob": {
+            "type": "number",
+            "description": "Log probability of this token."
+          },
+          "bytes": {
+            "type": "array",
+            "description": "UTF-8 bytes, when available.",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "array",
+            "description": "Most likely alternatives at this position.",
+            "items": {
+              "type": "object",
+              "required": [
+                "token",
+                "logprob"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "description": "Token text."
+                },
+                "logprob": {
+                  "type": "number",
+                  "description": "Log probability of this token."
+                },
+                "bytes": {
+                  "type": "array",
+                  "description": "UTF-8 bytes, when available.",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ChatChoiceLogprobs": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "Log probabilities for reply tokens.",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          },
+          "refusal": {
+            "type": "array",
+            "description": "Log probabilities for refusal tokens.",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          }
+        },
+        "nullable": true
       }
     }
   }

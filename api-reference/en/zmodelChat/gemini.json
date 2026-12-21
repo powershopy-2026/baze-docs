@@ -335,41 +335,55 @@
             "properties": {
               "temperature": {
                 "type": "number",
-                "description": "Controls sampling randomness."
+                "description": "Set sampling randomness from 0 to 2. Gemini 3.6 Flash and later models silently ignore this setting.",
+                "minimum": 0,
+                "maximum": 2
               },
               "topP": {
                 "type": "number",
-                "description": "Cumulative probability threshold for nucleus sampling."
+                "description": "Set the cumulative probability threshold for nucleus sampling from 0 to 1. Gemini 3.6 Flash and later models silently ignore this setting.",
+                "minimum": 0,
+                "maximum": 1
               },
               "topK": {
                 "type": "integer",
-                "description": "Limit sampling to the most likely tokens."
+                "description": "On models that support top-K sampling, limit each step to the K most likely tokens. Gemini 3.6 Flash and later models silently ignore this setting.",
+                "minimum": 1
               },
               "maxOutputTokens": {
                 "type": "integer",
-                "description": "Maximum output tokens per candidate."
+                "description": "Maximum output tokens per candidate.",
+                "minimum": 1
               },
               "candidateCount": {
                 "type": "integer",
-                "description": "Number of candidates to request, subject to model support."
+                "description": "Number of candidates to generate. Omit for one candidate. Support for multiple candidates varies by model.",
+                "minimum": 1
               },
               "stopSequences": {
                 "type": "array",
-                "description": "Stop generation when a sequence matches.",
+                "description": "Supply up to five sequences. Generation stops when any sequence matches.",
                 "items": {
                   "type": "string"
-                }
+                },
+                "maxItems": 5
               },
               "responseMimeType": {
                 "type": "string",
-                "description": "Use `application/json` for structured output. Choose one schema field below."
+                "description": "Choose `application/json` for JSON or `text/x.enum` for a single enum value. Set at most one of the two schema fields.",
+                "enum": [
+                  "text/plain",
+                  "application/json",
+                  "text/x.enum"
+                ]
               },
               "responseSchema": {
                 "type": "object",
-                "description": "Schema for the JSON response in Gemini format.",
+                "description": "Use this field for an existing Gemini schema. Prefer `responseJsonSchema` for new integrations.",
                 "x-valid-when": {
                   "responseMimeType": [
-                    "application/json"
+                    "application/json",
+                    "text/x.enum"
                   ]
                 },
                 "additionalProperties": true
@@ -379,7 +393,8 @@
                 "description": "JSON Schema for the response. Omit `responseSchema` when using this field.",
                 "x-valid-when": {
                   "responseMimeType": [
-                    "application/json"
+                    "application/json",
+                    "text/x.enum"
                   ]
                 },
                 "additionalProperties": true
@@ -406,12 +421,44 @@
                   },
                   "thinkingBudget": {
                     "type": "integer",
-                    "description": "Token budget for reasoning."
+                    "description": "Where supported, use `-1` for a dynamic budget, `0` to disable thinking or a positive token limit. Omit when using `thinkingLevel`.",
+                    "minimum": -1
                   },
                   "thinkingLevel": {
                     "type": "string",
-                    "description": "Reasoning level supported by the selected model."
+                    "description": "Prefer this setting for Gemini 3 and later. Choose a level supported by your model and omit `thinkingBudget`.",
+                    "enum": [
+                      "MINIMAL",
+                      "LOW",
+                      "MEDIUM",
+                      "HIGH",
+                      "XHIGH"
+                    ]
                   }
+                }
+              },
+              "mediaResolution": {
+                "type": "string",
+                "description": "Default resolution for processing input media.",
+                "enum": [
+                  "MEDIA_RESOLUTION_LOW",
+                  "MEDIA_RESOLUTION_MEDIUM",
+                  "MEDIA_RESOLUTION_HIGH"
+                ]
+              },
+              "responseLogprobs": {
+                "type": "boolean",
+                "description": "Request log probabilities for generated tokens."
+              },
+              "logprobs": {
+                "type": "integer",
+                "description": "When `responseLogprobs` is `true`, choose how many alternatives to return per token (0 to 20).",
+                "minimum": 0,
+                "maximum": 20,
+                "x-valid-when": {
+                  "responseLogprobs": [
+                    true
+                  ]
                 }
               }
             }
@@ -427,12 +474,18 @@
               ],
               "properties": {
                 "category": {
-                  "type": "string",
-                  "description": "Safety category."
+                  "$ref": "#/components/schemas/GeminiHarmCategory"
                 },
                 "threshold": {
                   "type": "string",
-                  "description": "Blocking threshold."
+                  "description": "Blocking threshold.",
+                  "enum": [
+                    "BLOCK_LOW_AND_ABOVE",
+                    "BLOCK_MEDIUM_AND_ABOVE",
+                    "BLOCK_ONLY_HIGH",
+                    "BLOCK_NONE",
+                    "OFF"
+                  ]
                 }
               }
             }
@@ -449,7 +502,8 @@
                   "items": {
                     "type": "object",
                     "required": [
-                      "name"
+                      "name",
+                      "description"
                     ],
                     "properties": {
                       "name": {
@@ -462,14 +516,39 @@
                       },
                       "parameters": {
                         "type": "object",
-                        "description": "Schema for the function arguments."
+                        "description": "Gemini schema for arguments. Omit when using `parametersJsonSchema`.",
+                        "additionalProperties": true
+                      },
+                      "parametersJsonSchema": {
+                        "type": "object",
+                        "description": "JSON Schema for arguments. Use instead of `parameters`.",
+                        "additionalProperties": true
+                      },
+                      "response": {
+                        "type": "object",
+                        "description": "Gemini schema for the return value. Omit when using `responseJsonSchema`.",
+                        "additionalProperties": true
+                      },
+                      "responseJsonSchema": {
+                        "type": "object",
+                        "description": "JSON Schema for the return value. Use instead of `response`.",
+                        "additionalProperties": true
+                      },
+                      "behavior": {
+                        "type": "string",
+                        "description": "Controls whether a function blocks bidirectional sessions. Omit it for `generateContent` and `streamGenerateContent`.",
+                        "enum": [
+                          "BLOCKING",
+                          "NON_BLOCKING"
+                        ]
                       }
                     }
                   }
                 },
                 "googleSearch": {
                   "type": "object",
-                  "description": "Request Google Search when available."
+                  "description": "Request Google Search when available.",
+                  "additionalProperties": true
                 },
                 "codeExecution": {
                   "type": "object",
@@ -491,20 +570,32 @@
                 "properties": {
                   "mode": {
                     "type": "string",
-                    "description": "Function calling mode, such as `AUTO`, `ANY` or `NONE`."
+                    "description": "Use `AUTO` to let the model choose, `ANY` to require a call, `NONE` to prevent calls or `VALIDATED` to allow text and schema-validated calls.",
+                    "enum": [
+                      "AUTO",
+                      "ANY",
+                      "NONE",
+                      "VALIDATED"
+                    ]
                   },
                   "allowedFunctionNames": {
                     "type": "array",
-                    "description": "Limit calls to these declared functions.",
+                    "description": "Restrict calls to these declared functions in `ANY` or `VALIDATED` mode.",
                     "items": {
                       "type": "string"
+                    },
+                    "x-valid-when": {
+                      "mode": [
+                        "ANY",
+                        "VALIDATED"
+                      ]
                     }
                   }
                 }
               },
               "includeServerSideToolInvocations": {
                 "type": "boolean",
-                "description": "Request details of server-side tool calls."
+                "description": "Include server-side tool calls and their results in the returned content when available."
               }
             }
           },
@@ -573,7 +664,6 @@
             "type": "object",
             "description": "Reference an accessible file.",
             "required": [
-              "mimeType",
               "fileUri"
             ],
             "properties": {
@@ -601,6 +691,10 @@
               "args": {
                 "type": "object",
                 "description": "Arguments proposed by the model."
+              },
+              "id": {
+                "type": "string",
+                "description": "Identifier for this function call."
               }
             }
           },
@@ -619,12 +713,104 @@
               "response": {
                 "type": "object",
                 "description": "Execution result as a JSON object."
+              },
+              "id": {
+                "type": "string",
+                "description": "Copy the matching `functionCall.id` when supplied."
+              },
+              "willContinue": {
+                "type": "boolean",
+                "description": "Set to `true` if a non-blocking call will return more results."
+              },
+              "scheduling": {
+                "type": "string",
+                "description": "When to deliver a non-blocking function result to the model.",
+                "enum": [
+                  "SILENT",
+                  "WHEN_IDLE",
+                  "INTERRUPT"
+                ]
               }
             }
           },
           "thoughtSignature": {
             "type": "string",
             "description": "When replaying a model turn, keep the signature unchanged on its original part."
+          },
+          "executableCode": {
+            "type": "object",
+            "required": [
+              "language",
+              "code"
+            ],
+            "properties": {
+              "language": {
+                "type": "string",
+                "enum": [
+                  "PYTHON"
+                ]
+              },
+              "code": {
+                "type": "string",
+                "description": "Code the model generated for execution."
+              }
+            }
+          },
+          "codeExecutionResult": {
+            "type": "object",
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "OUTCOME_OK",
+                  "OUTCOME_FAILED",
+                  "OUTCOME_DEADLINE_EXCEEDED"
+                ]
+              },
+              "output": {
+                "type": "string",
+                "description": "Execution output or error message."
+              }
+            }
+          },
+          "mediaResolution": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "description": "Override the resolution for this part only, where supported.",
+                "enum": [
+                  "MEDIA_RESOLUTION_LOW",
+                  "MEDIA_RESOLUTION_MEDIUM",
+                  "MEDIA_RESOLUTION_HIGH",
+                  "MEDIA_RESOLUTION_ULTRA_HIGH"
+                ]
+              }
+            }
+          },
+          "videoMetadata": {
+            "type": "object",
+            "properties": {
+              "startOffset": {
+                "type": "string",
+                "description": "Start offset from the beginning of the video, such as `1.5s`."
+              },
+              "endOffset": {
+                "type": "string",
+                "description": "End offset from the beginning of the video, such as `8s`."
+              },
+              "fps": {
+                "type": "number",
+                "description": "Sample more than 0 and up to 24 frames per second.",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 24
+              }
+            },
+            "description": "Use only with video supplied in `inlineData` or `fileData`."
           }
         }
       },
@@ -646,22 +832,56 @@
                 },
                 "finishReason": {
                   "type": "string",
-                  "description": "Reason generation stopped, such as `STOP`, `MAX_TOKENS` or `SAFETY`."
+                  "description": "Reason generation stopped, such as `STOP`, `MAX_TOKENS` or `SAFETY`.",
+                  "enum": [
+                    "STOP",
+                    "MAX_TOKENS",
+                    "SAFETY",
+                    "RECITATION",
+                    "LANGUAGE",
+                    "OTHER",
+                    "BLOCKLIST",
+                    "PROHIBITED_CONTENT",
+                    "SPII",
+                    "MALFORMED_FUNCTION_CALL",
+                    "IMAGE_SAFETY",
+                    "IMAGE_PROHIBITED_CONTENT",
+                    "IMAGE_OTHER",
+                    "NO_IMAGE",
+                    "IMAGE_RECITATION",
+                    "UNEXPECTED_TOOL_CALL",
+                    "TOO_MANY_TOOL_CALLS",
+                    "MISSING_THOUGHT_SIGNATURE",
+                    "MALFORMED_RESPONSE",
+                    "ESCALATION",
+                    "PUP_LIMITED_DISABLED",
+                    "CONTINUATION"
+                  ]
                 },
                 "safetyRatings": {
                   "type": "array",
                   "description": "Safety ratings by category.",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "category": {
-                        "type": "string"
-                      },
-                      "probability": {
-                        "type": "string"
-                      }
-                    }
+                    "$ref": "#/components/schemas/GeminiSafetyRating"
                   }
+                },
+                "finishMessage": {
+                  "type": "string",
+                  "description": "Further information about why generation stopped."
+                },
+                "avgLogprobs": {
+                  "type": "number",
+                  "description": "Mean log probability of generated tokens."
+                },
+                "groundingMetadata": {
+                  "type": "object",
+                  "description": "Sources and supporting evidence for this candidate.",
+                  "additionalProperties": true
+                },
+                "urlContextMetadata": {
+                  "type": "object",
+                  "description": "Retrieval details for URLs provided in the prompt.",
+                  "additionalProperties": true
                 }
               }
             }
@@ -672,21 +892,20 @@
             "properties": {
               "blockReason": {
                 "type": "string",
-                "description": "Reason the prompt was blocked."
+                "description": "Reason the prompt was blocked.",
+                "enum": [
+                  "SAFETY",
+                  "OTHER",
+                  "BLOCKLIST",
+                  "PROHIBITED_CONTENT",
+                  "IMAGE_SAFETY"
+                ]
               },
               "safetyRatings": {
                 "type": "array",
                 "description": "Safety ratings by category.",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "category": {
-                      "type": "string"
-                    },
-                    "probability": {
-                      "type": "string"
-                    }
-                  }
+                  "$ref": "#/components/schemas/GeminiSafetyRating"
                 }
               }
             }
@@ -719,20 +938,43 @@
                 "type": "array",
                 "description": "Input tokens by modality.",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "modality": {
-                      "type": "string",
-                      "description": "Input modality, such as `TEXT` or `IMAGE`."
-                    },
-                    "tokenCount": {
-                      "type": "integer",
-                      "description": "Token count for this modality."
-                    }
-                  }
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
+                }
+              },
+              "toolUsePromptTokenCount": {
+                "type": "integer",
+                "description": "Tokens in prompts for tool use."
+              },
+              "toolUsePromptTokensDetails": {
+                "type": "array",
+                "description": "Tool prompt tokens by modality.",
+                "items": {
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
+                }
+              },
+              "candidatesTokensDetails": {
+                "type": "array",
+                "description": "Generated candidate tokens by modality.",
+                "items": {
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
+                }
+              },
+              "cacheTokensDetails": {
+                "type": "array",
+                "description": "Cached input tokens by modality.",
+                "items": {
+                  "$ref": "#/components/schemas/GeminiModalityTokenCount"
                 }
               }
             }
+          },
+          "modelVersion": {
+            "type": "string",
+            "description": "Version of the model that generated the response."
+          },
+          "responseId": {
+            "type": "string",
+            "description": "Identifier for this response."
           }
         }
       },
@@ -769,6 +1011,62 @@
                 "nullable": true
               }
             }
+          }
+        }
+      },
+      "GeminiHarmCategory": {
+        "type": "string",
+        "description": "Safety category.",
+        "enum": [
+          "HARM_CATEGORY_HARASSMENT",
+          "HARM_CATEGORY_HATE_SPEECH",
+          "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+          "HARM_CATEGORY_DANGEROUS_CONTENT",
+          "HARM_CATEGORY_JAILBREAK"
+        ]
+      },
+      "GeminiSafetyRating": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/GeminiHarmCategory"
+          },
+          "probability": {
+            "type": "string",
+            "description": "Estimated likelihood of harm.",
+            "enum": [
+              "NEGLIGIBLE",
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Whether this category caused a block."
+          }
+        }
+      },
+      "GeminiModality": {
+        "type": "string",
+        "description": "Content modality.",
+        "enum": [
+          "TEXT",
+          "IMAGE",
+          "VIDEO",
+          "AUDIO",
+          "DOCUMENT"
+        ]
+      },
+      "GeminiModalityTokenCount": {
+        "type": "object",
+        "properties": {
+          "modality": {
+            "$ref": "#/components/schemas/GeminiModality"
+          },
+          "tokenCount": {
+            "type": "integer",
+            "description": "Token count for this modality."
           }
         }
       }

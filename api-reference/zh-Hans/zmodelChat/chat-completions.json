@@ -3,7 +3,7 @@
   "info": {
     "title": "对话补全接口",
     "version": "1.0.0",
-    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。以下 22 个模型均支持识图（`vision`）、推理（`thinking`）、流式输出和函数调用。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-5-5`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`\n\n在本接口中，`claude-fable-5` 会忽略 `temperature`、`top_p` 和 `top_k`。使用 `gpt-6-luna` 时请设置 `reasoning_effort` 并省略 `thinking`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
+    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 22 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-5-5`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`\n\n使用 `gpt-6-luna` 时，请省略 `thinking` 和 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature`、`top_p` 和 `top_k`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/v1/chat/completions": {
       "post": {
         "summary": "对话补全接口",
-        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。以下 22 个模型均支持识图（`vision`）、推理（`thinking`）、流式输出和函数调用。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-5-5`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`\n\n在本接口中，`claude-fable-5` 会忽略 `temperature`、`top_p` 和 `top_k`。使用 `gpt-6-luna` 时请设置 `reasoning_effort` 并省略 `thinking`。平台不支持旧版 `/v1/completions` 接口。",
+        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 22 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-5-5`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`\n\n使用 `gpt-6-luna` 时，请省略 `thinking` 和 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature`、`top_p` 和 `top_k`。平台不支持旧版 `/v1/completions` 接口。",
         "operationId": "createChatCompletion",
         "x-capability": "chat",
         "tags": [
@@ -42,7 +42,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "法国的首都是哪里？只回复城市名。"
+                        "content": "What is the capital of France? Reply with the city name."
                       }
                     ]
                   }
@@ -54,7 +54,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "法国的首都是哪里？只回复城市名。"
+                        "content": "What is the capital of France? Reply with the city name."
                       }
                     ],
                     "reasoning_effort": "medium",
@@ -74,7 +74,7 @@
                         "content": [
                           {
                             "type": "text",
-                            "text": "这张图片是什么颜色？"
+                            "text": "What color is this image?"
                           },
                           {
                             "type": "image_url",
@@ -94,7 +94,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "巴黎天气怎么样？"
+                        "content": "What is the weather in Paris?"
                       }
                     ],
                     "tools": [
@@ -102,7 +102,7 @@
                         "type": "function",
                         "function": {
                           "name": "get_weather",
-                          "description": "查询城市当前的天气。",
+                          "description": "Get the current weather in a city.",
                           "parameters": {
                             "type": "object",
                             "properties": {
@@ -128,7 +128,7 @@
                     "messages": [
                       {
                         "role": "user",
-                        "content": "从“法国巴黎”中提取城市。"
+                        "content": "Extract the city from “Paris, France”."
                       }
                     ],
                     "response_format": {
@@ -174,8 +174,8 @@
                       "index": 0,
                       "message": {
                         "role": "assistant",
-                        "content": "巴黎",
-                        "reasoning_content": "法国的首都是巴黎。",
+                        "content": "Paris",
+                        "reasoning_content": "France’s capital is Paris.",
                         "tool_calls": []
                       },
                       "finish_reason": "stop"
@@ -199,7 +199,7 @@
                   "type": "string",
                   "description": "逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
                 },
-                "example": "data: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"巴黎\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[],\"usage\":{\"prompt_tokens\":16,\"completion_tokens\":7,\"total_tokens\":23,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}\n\ndata: [DONE]\n\n"
+                "example": "data: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Paris\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[],\"usage\":{\"prompt_tokens\":16,\"completion_tokens\":7,\"total_tokens\":23,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}\n\ndata: [DONE]\n\n"
               }
             }
           },
@@ -352,7 +352,7 @@
             "properties": {
               "include_usage": {
                 "type": "boolean",
-                "description": "在 `data: [DONE]` 前额外返回一个 JSON 分片，包含总用量 `usage`，其中 `choices` 为空数组。"
+                "description": "设为 `true` 后，在 `data: [DONE]` 前的最后一个 JSON 分片中读取总用量。该分片的 `choices` 为空数组。"
               }
             },
             "x-valid-when": {
@@ -363,57 +363,72 @@
           },
           "max_completion_tokens": {
             "type": "integer",
-            "description": "限制生成的 token 数。对计入推理 token 的模型，此上限也包含推理部分。请只设置一个 token 上限。",
-            "minimum": 1
-          },
-          "max_tokens": {
-            "type": "integer",
-            "description": "适用于使用 `max_tokens` 控制输出长度的模型。",
+            "description": "限制生成的 token 总数，包括可见输出和推理 token。",
             "minimum": 1,
-            "maximum": 1073741823
+            "nullable": true
           },
           "temperature": {
             "type": "number",
-            "description": "控制采样随机性。建议先单独调整 `temperature` 或 `top_p`。"
+            "description": "设置采样随机性，范围为 0 到 2。Claude 原生接口的范围为 0 到 1。`claude-fable-5` 会忽略此字段。使用推理模型时建议省略。",
+            "minimum": 0,
+            "maximum": 2,
+            "nullable": true
           },
           "top_p": {
             "type": "number",
-            "description": "核采样的累积概率阈值。"
+            "description": "设置核采样的累积概率阈值，范围为 0 到 1。`top_p` 和 `temperature` 建议只调整一项。使用推理模型时建议都省略。",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
           },
           "top_k": {
             "type": "integer",
-            "description": "模型支持时仅从概率最高的前 K 个 token 中采样。"
+            "description": "非 OpenAI 标准字段，属于跨模型兼容扩展。支持此字段的模型仅从概率最高的 K 个 token 中采样。`claude-fable-5` 会忽略此字段。",
+            "minimum": 1
           },
           "stop": {
-            "description": "匹配到指定字符串时停止生成。",
+            "description": "匹配到任一字符串时停止生成。可传一个字符串，或传包含 1 到 4 个字符串的数组。使用 `gpt-6-luna` 等不支持停止序列的模型时请省略。",
             "oneOf": [
               {
-                "type": "string"
+                "type": "string",
+                "nullable": true
               },
               {
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "minItems": 1,
+                "maxItems": 4
               }
             ]
           },
           "n": {
             "type": "integer",
-            "description": "请求生成的候选回复数量。每条回复都会产生用量。",
-            "minimum": 1
+            "description": "省略时默认生成一个候选回复。部分新模型会拒绝显式传入的值，即使是 `1`。每个候选回复都计入用量。",
+            "minimum": 1,
+            "maximum": 128,
+            "nullable": true
           },
           "presence_penalty": {
             "type": "number",
-            "description": "按 token 是否已出现调整采样概率。"
+            "description": "按 token 是否已出现调整采样概率。范围为 -2 到 2，默认为 `0`。",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
           },
           "frequency_penalty": {
             "type": "number",
-            "description": "按 token 的出现次数调整采样概率。"
+            "description": "按 token 的出现次数调整采样概率。范围为 -2 到 2，默认为 `0`。",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
           },
           "seed": {
             "type": "integer",
-            "description": "采样随机种子。相同种子仍可能产生不同结果。"
+            "description": "采样种子（测试版）。使用相同的种子也无法保证结果完全一致。",
+            "format": "int64",
+            "nullable": true
           },
           "tools": {
             "type": "array",
@@ -427,7 +442,7 @@
           },
           "parallel_tool_calls": {
             "type": "boolean",
-            "description": "模型支持时，允许在一轮中调用多个工具。"
+            "description": "允许模型在一轮中发起多个工具调用。仅在传入 `tools` 时生效，支持该功能的模型默认为 `true`。"
           },
           "response_format": {
             "type": "object",
@@ -454,7 +469,8 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "结构名称。"
+                    "description": "结构名称。",
+                    "maxLength": 64
                   },
                   "description": {
                     "type": "string",
@@ -462,11 +478,13 @@
                   },
                   "schema": {
                     "type": "object",
-                    "description": "描述结果的 JSON Schema。"
+                    "description": "描述结果的 JSON Schema。",
+                    "additionalProperties": true
                   },
                   "strict": {
                     "type": "boolean",
-                    "description": "模型支持时可要求严格遵循结构。"
+                    "description": "要求回复严格符合指定的 Schema。默认为 `false`。",
+                    "nullable": true
                   }
                 },
                 "x-valid-when": {
@@ -479,29 +497,143 @@
           },
           "reasoning_effort": {
             "type": "string",
-            "description": "设置推理强度，如 `medium`。使用 `gpt-6-luna` 时请传此字段并省略 `thinking`。"
-          },
-          "reasoning": {
-            "type": "object",
-            "description": "仅在模型支持嵌套推理配置时使用。",
-            "properties": {
-              "effort": {
-                "type": "string",
-                "description": "推理强度。"
-              }
+            "description": "推荐档位按模型家族收窄。省略此字段可使用模型默认值，避免自动填值与 `temperature` 或 `top_p` 冲突。Anthropic 的 OpenAI 兼容接口会忽略此字段。baze平台已确认为 GPT-6 系列开放 `max` 扩展档位。平台按字符串转发，不逐模型校验档位，具体模型仍可能拒绝该值。",
+            "enum": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "nullable": true,
+            "x-valid-when": {
+              "model": [
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-5.2",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.1-terra",
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen"
+              ]
+            },
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gpt-5.2"
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6-luna",
+                      "gpt-6-sol",
+                      "gpt-6.1-terra"
+                    ]
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6-astra",
+                      "gpt-6.1-sol"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-3.5-flash"
+                  },
+                  "set_options": [
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-3.1-pro",
+                      "gemini-3.8-flash"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-4-hydrogen"
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                }
+              ]
             }
           },
           "thinking": {
             "type": "object",
-            "description": "模型专用思考配置。请按模型选择适用的推理参数。",
+            "description": "非 OpenAI 标准字段，属于跨模型兼容扩展。仅在兼容模型上使用。使用 OpenAI 模型时请省略 `thinking`，改用 `reasoning_effort`。",
             "properties": {
               "type": {
                 "type": "string",
                 "enum": [
                   "enabled",
-                  "disabled"
+                  "disabled",
+                  "adaptive"
                 ],
-                "description": "开启或关闭扩展思考。"
+                "description": "启用或关闭思考，也可选择 `adaptive` 让兼容模型自行调整。"
               },
               "budget_tokens": {
                 "type": "integer",
@@ -510,24 +642,57 @@
                   "type": [
                     "enabled"
                   ]
-                }
+                },
+                "minimum": 1
               }
             }
           },
-          "user": {
-            "type": "string",
-            "description": "用于区分终端用户的匿名标识。"
-          },
           "metadata": {
             "type": "object",
-            "description": "应用自定义的键值对。",
+            "description": "最多附加 16 对字符串键值。键最长 64 个字符，值最长 512 个字符。",
             "additionalProperties": {
-              "type": "string"
-            }
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxProperties": 16,
+            "nullable": true
           },
           "store": {
             "type": "boolean",
-            "description": "模型支持时可请求保存生成结果。"
+            "description": "请求保存回复。平台默认转发此设置，实际支持情况取决于账号及上游渠道策略。",
+            "nullable": true
+          },
+          "verbosity": {
+            "type": "string",
+            "description": "在支持的模型上控制最终回复的详细程度。",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "logprobs": {
+            "type": "boolean",
+            "description": "在支持的模型上返回 token 的对数概率。",
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "integer",
+            "description": "当 `logprobs` 为 `true` 时，指定每个位置返回的高概率候选 token 数量，范围为 0 到 20。",
+            "minimum": 0,
+            "maximum": 20,
+            "nullable": true,
+            "x-valid-when": {
+              "logprobs": [
+                true
+              ]
+            }
+          },
+          "prompt_cache_key": {
+            "type": "string",
+            "description": "为相关请求设置稳定的缓存键，以便复用相同的提示词前缀。",
+            "nullable": true
           }
         }
       },
@@ -584,6 +749,20 @@
                 "tool"
               ]
             }
+          },
+          "name": {
+            "type": "string",
+            "description": "参与者名称，用于区分角色相同的不同参与者。"
+          },
+          "refusal": {
+            "type": "string",
+            "description": "先前助手回复中的拒答文本。",
+            "nullable": true,
+            "x-valid-when": {
+              "role": [
+                "assistant"
+              ]
+            }
           }
         }
       },
@@ -631,16 +810,19 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "description": "图片公网 URL 或 Base64 数据 URI。"
+                    "description": "图片公网 URL 或 Base64 数据 URI。",
+                    "format": "uri"
                   },
                   "detail": {
                     "type": "string",
                     "enum": [
                       "auto",
                       "low",
-                      "high"
+                      "high",
+                      "original"
                     ],
-                    "description": "模型支持时可设置识图精度。"
+                    "description": "模型支持时可设置识图精度。",
+                    "default": "auto"
                   }
                 }
               }
@@ -673,7 +855,11 @@
                   },
                   "format": {
                     "type": "string",
-                    "description": "音频格式，如 `wav`。"
+                    "description": "音频格式，如 `wav`。",
+                    "enum": [
+                      "wav",
+                      "mp3"
+                    ]
                   }
                 }
               }
@@ -712,37 +898,9 @@
                 }
               }
             }
-          },
-          {
-            "title": "视频",
-            "type": "object",
-            "required": [
-              "type",
-              "video_url"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "video_url"
-                ]
-              },
-              "video_url": {
-                "type": "object",
-                "required": [
-                  "url"
-                ],
-                "properties": {
-                  "url": {
-                    "type": "string",
-                    "description": "模型可读取的视频 URL。"
-                  }
-                }
-              }
-            }
           }
         ],
-        "description": "每个片段使用一种类型。所列模型均支持识图，音频、文件和视频输入需要模型另行支持。"
+        "description": "每个片段只传一种内容。所列模型均支持图片，音频和文件支持情况因模型而异。"
       },
       "ToolCall": {
         "type": "object",
@@ -785,7 +943,7 @@
           "type": "function",
           "function": {
             "name": "get_weather",
-            "arguments": "{\"city\":\"巴黎\"}"
+            "arguments": "{\"city\":\"Paris\"}"
           }
         }
       },
@@ -810,7 +968,8 @@
             "properties": {
               "name": {
                 "type": "string",
-                "description": "函数名。"
+                "description": "函数名。",
+                "maxLength": 64
               },
               "description": {
                 "type": "string",
@@ -818,7 +977,13 @@
               },
               "parameters": {
                 "type": "object",
-                "description": "描述函数参数的 JSON Schema。"
+                "description": "描述函数参数的 JSON Schema。",
+                "additionalProperties": true
+              },
+              "strict": {
+                "type": "boolean",
+                "description": "要求参数严格符合函数的 Schema。默认为 `false`。",
+                "nullable": true
               }
             }
           }
@@ -921,7 +1086,8 @@
                     },
                     "reasoning_content": {
                       "type": "string",
-                      "description": "模型返回的推理内容（如有）。"
+                      "description": "非 OpenAI 标准字段，仅部分推理模型返回。",
+                      "nullable": true
                     },
                     "tool_calls": {
                       "type": "array",
@@ -929,12 +1095,74 @@
                       "items": {
                         "$ref": "#/components/schemas/ToolCall"
                       }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "模型拒答时返回的文本。",
+                      "nullable": true
+                    },
+                    "annotations": {
+                      "type": "array",
+                      "description": "回复引用的来源（如有）。",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "url_citation"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "url_citation"
+                            ]
+                          },
+                          "url_citation": {
+                            "type": "object",
+                            "required": [
+                              "start_index",
+                              "end_index",
+                              "title",
+                              "url"
+                            ],
+                            "properties": {
+                              "start_index": {
+                                "type": "integer",
+                                "description": "引用起始字符的位置。"
+                              },
+                              "end_index": {
+                                "type": "integer",
+                                "description": "引用结束后的第一个字符位置。"
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "来源标题。"
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "来源地址。",
+                                "format": "uri"
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 },
                 "finish_reason": {
                   "type": "string",
-                  "description": "常见值包括 `stop`、`length` 和 `tool_calls`。"
+                  "description": "生成停止的原因。`function_call` 为已废弃的取值。",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
                 }
               }
             }
@@ -999,7 +1227,8 @@
                     },
                     "reasoning_content": {
                       "type": "string",
-                      "description": "模型返回的推理内容（如有）。"
+                      "description": "非 OpenAI 标准字段，仅部分推理模型返回。",
+                      "nullable": true
                     },
                     "tool_calls": {
                       "type": "array",
@@ -1032,13 +1261,28 @@
                           }
                         }
                       }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "模型拒答时返回的文本。",
+                      "nullable": true
                     }
                   }
                 },
                 "finish_reason": {
                   "type": "string",
-                  "description": "常见值包括 `stop`、`length` 和 `tool_calls`。",
-                  "nullable": true
+                  "description": "生成停止的原因。`function_call` 为已废弃的取值。",
+                  "nullable": true,
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
                 }
               }
             }
@@ -1070,6 +1314,22 @@
               "cached_tokens": {
                 "type": "integer",
                 "description": "命中缓存的输入 token 数。"
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "文本输入 token 数。"
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "音频输入 token 数。"
+              },
+              "image_tokens": {
+                "type": "integer",
+                "description": "图片输入 token 数。"
+              },
+              "cache_write_tokens": {
+                "type": "integer",
+                "description": "写入缓存的输入 token 数。"
               }
             }
           },
@@ -1079,6 +1339,22 @@
               "reasoning_tokens": {
                 "type": "integer",
                 "description": "用于推理的 token 数。"
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "文本输出 token 数。"
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "音频输出 token 数。"
+              },
+              "accepted_prediction_tokens": {
+                "type": "integer",
+                "description": "回复中采纳的预测 token 数。"
+              },
+              "rejected_prediction_tokens": {
+                "type": "integer",
+                "description": "回复中未采纳的预测 token 数。"
               }
             }
           }
@@ -1119,6 +1395,87 @@
             }
           }
         }
+      },
+      "ChatTokenLogprob": {
+        "type": "object",
+        "required": [
+          "token",
+          "logprob",
+          "top_logprobs"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token 文本。"
+          },
+          "logprob": {
+            "type": "number",
+            "description": "该 token 的对数概率。"
+          },
+          "bytes": {
+            "type": "array",
+            "description": "可用时返回 UTF-8 字节。",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "array",
+            "description": "该位置概率最高的候选 token。",
+            "items": {
+              "type": "object",
+              "required": [
+                "token",
+                "logprob"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "description": "Token 文本。"
+                },
+                "logprob": {
+                  "type": "number",
+                  "description": "该 token 的对数概率。"
+                },
+                "bytes": {
+                  "type": "array",
+                  "description": "可用时返回 UTF-8 字节。",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ChatChoiceLogprobs": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "回复文本各 token 的对数概率。",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          },
+          "refusal": {
+            "type": "array",
+            "description": "拒答文本各 token 的对数概率。",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          }
+        },
+        "nullable": true
       }
     }
   }
