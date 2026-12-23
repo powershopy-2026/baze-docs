@@ -117,39 +117,7 @@
                           }
                         }
                       }
-                    ],
-                    "tool_choice": "auto"
-                  }
-                },
-                "structured": {
-                  "summary": "Extract a city as JSON",
-                  "value": {
-                    "model": "gpt-6-sol",
-                    "messages": [
-                      {
-                        "role": "user",
-                        "content": "Extract the city from “Paris, France”."
-                      }
-                    ],
-                    "response_format": {
-                      "type": "json_schema",
-                      "json_schema": {
-                        "name": "city_result",
-                        "strict": true,
-                        "schema": {
-                          "type": "object",
-                          "properties": {
-                            "city": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "city"
-                          ],
-                          "additionalProperties": false
-                        }
-                      }
-                    }
+                    ]
                   }
                 }
               }
@@ -439,75 +407,17 @@
               "$ref": "#/components/schemas/FunctionTool"
             }
           },
-          "tool_choice": {
-            "$ref": "#/components/schemas/ToolChoice"
-          },
-          "parallel_tool_calls": {
-            "type": "boolean",
-            "description": "Allow multiple tool calls in one turn. Applies only when you supply `tools` and defaults to `true` on supported models."
-          },
-          "response_format": {
-            "type": "object",
-            "description": "Choose a text or JSON response format supported by the model.",
-            "required": [
-              "type"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "text",
-                  "json_object",
-                  "json_schema"
-                ],
-                "description": "For `json_object`, explicitly request JSON in your prompt. For `json_schema`, also provide `json_schema`."
-              },
-              "json_schema": {
-                "type": "object",
-                "required": [
-                  "name",
-                  "schema"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "description": "Schema name.",
-                    "maxLength": 64
-                  },
-                  "description": {
-                    "type": "string",
-                    "description": "Purpose of the structured result."
-                  },
-                  "schema": {
-                    "type": "object",
-                    "description": "JSON Schema describing the result.",
-                    "additionalProperties": true
-                  },
-                  "strict": {
-                    "type": "boolean",
-                    "description": "Require the response to match the schema. Defaults to `false`.",
-                    "nullable": true
-                  }
-                },
-                "x-valid-when": {
-                  "type": [
-                    "json_schema"
-                  ]
-                }
-              }
-            }
-          },
           "reasoning_effort": {
             "type": "string",
             "description": "Omit this field to use the model’s default reasoning effort and avoid conflicts with `temperature` or `top_p`. Available options narrow by model family. GPT-5.6 and GPT-6 models support up to `max` where enabled by the upstream provider. The platform forwards this string without per-model validation, so an unsupported level may cause the upstream provider to return an error. Claude’s OpenAI-compatible API ignores this field.",
             "enum": [
-              "none",
-              "minimal",
               "low",
               "medium",
               "high",
               "xhigh",
-              "max"
+              "max",
+              "minimal",
+              "none"
             ],
             "nullable": true,
             "x-valid-when": {
@@ -538,11 +448,11 @@
                     "value": "gpt-5.2"
                   },
                   "set_options": [
-                    "none",
                     "low",
                     "medium",
                     "high",
-                    "xhigh"
+                    "xhigh",
+                    "none"
                   ]
                 },
                 {
@@ -558,12 +468,12 @@
                     ]
                   },
                   "set_options": [
-                    "none",
                     "low",
                     "medium",
                     "high",
                     "xhigh",
-                    "max"
+                    "max",
+                    "none"
                   ]
                 },
                 {
@@ -592,10 +502,10 @@
                     "value": "gemini-3.5-flash"
                   },
                   "set_options": [
-                    "minimal",
                     "low",
                     "medium",
-                    "high"
+                    "high",
+                    "minimal"
                   ]
                 },
                 {
@@ -629,48 +539,6 @@
                     "xhigh"
                   ]
                 }
-              ]
-            }
-          },
-          "metadata": {
-            "type": "object",
-            "description": "Attach up to 16 string pairs. Keys can contain up to 64 characters and values up to 512.",
-            "additionalProperties": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "maxProperties": 16,
-            "nullable": true
-          },
-          "store": {
-            "type": "boolean",
-            "description": "Request storage of the completion. The platform forwards this preference by default, subject to account and provider policies.",
-            "nullable": true
-          },
-          "verbosity": {
-            "type": "string",
-            "description": "Control the detail of the final answer on supported models.",
-            "enum": [
-              "low",
-              "medium",
-              "high"
-            ],
-            "nullable": true
-          },
-          "logprobs": {
-            "type": "boolean",
-            "description": "Return token log probabilities when the model supports them.",
-            "nullable": true
-          },
-          "top_logprobs": {
-            "type": "integer",
-            "description": "When `logprobs` is `true`, choose how many likely tokens to return per position (0 to 20).",
-            "minimum": 0,
-            "maximum": 20,
-            "nullable": true,
-            "x-valid-when": {
-              "logprobs": [
-                true
               ]
             }
           },
@@ -973,45 +841,6 @@
             }
           }
         }
-      },
-      "ToolChoice": {
-        "description": "Let the model choose with `auto`, prevent calls with `none`, require a call with `required`, or specify a function by name.",
-        "oneOf": [
-          {
-            "type": "string",
-            "enum": [
-              "auto",
-              "none",
-              "required"
-            ]
-          },
-          {
-            "type": "object",
-            "required": [
-              "type",
-              "function"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "function"
-                ]
-              },
-              "function": {
-                "type": "object",
-                "required": [
-                  "name"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        ]
       },
       "ChatCompletionResponse": {
         "type": "object",
