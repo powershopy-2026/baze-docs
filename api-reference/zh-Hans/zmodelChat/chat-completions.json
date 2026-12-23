@@ -3,7 +3,7 @@
   "info": {
     "title": "对话补全接口",
     "version": "1.0.0",
-    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 22 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-5-5`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
+    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 29 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/v1/chat/completions": {
       "post": {
         "summary": "对话补全接口",
-        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 22 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-5-5`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。",
+        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 29 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。",
         "operationId": "createChatCompletion",
         "x-capability": "chat",
         "tags": [
@@ -119,6 +119,37 @@
                       }
                     ],
                     "tool_choice": "auto"
+                  }
+                },
+                "structured": {
+                  "summary": "将城市提取为 JSON",
+                  "value": {
+                    "model": "gpt-6-sol",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "从“法国巴黎”中提取城市。"
+                      }
+                    ],
+                    "response_format": {
+                      "type": "json_schema",
+                      "json_schema": {
+                        "name": "city_result",
+                        "strict": true,
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "city": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "city"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -281,23 +312,30 @@
               "gpt-6.2-astra",
               "gpt-6.2-sol",
               "gpt-5.2",
+              "gpt-5.6-luna",
+              "gpt-5.6-sol",
               "gpt-6-astra",
               "gpt-6.1-sol",
               "gpt-6.1-terra",
               "claude-fable-5",
               "claude-fable-5-1",
               "claude-fable-5-2",
+              "claude-haiku-4-5",
+              "claude-haiku-4-5-20251001",
               "claude-haiku-5-5",
+              "claude-opus-4-6",
               "claude-opus-4-7",
               "claude-opus-4-8",
               "claude-opus-5",
               "claude-opus-5-5",
+              "claude-sonnet-4-6",
               "claude-sonnet-5",
               "claude-sonnet-5-5",
               "gemini-3.5-flash",
               "gemini-3.1-pro",
               "gemini-3.8-flash",
-              "gemini-4-hydrogen"
+              "gemini-4-hydrogen",
+              "gemini-4-neon"
             ],
             "description": "模型 ID。可用采样和推理参数因模型而异。",
             "example": "gpt-6-sol"
@@ -388,6 +426,12 @@
             "maximum": 2,
             "nullable": true
           },
+          "seed": {
+            "type": "integer",
+            "description": "采样种子（测试版）。使用相同的种子也无法保证结果完全一致。",
+            "format": "int64",
+            "nullable": true
+          },
           "tools": {
             "type": "array",
             "description": "声明应用可执行的函数。读取 `message.tool_calls` 后，为每次调用返回一条 `tool` 消息。",
@@ -398,9 +442,237 @@
           "tool_choice": {
             "$ref": "#/components/schemas/ToolChoice"
           },
+          "parallel_tool_calls": {
+            "type": "boolean",
+            "description": "允许模型在一轮中发起多个工具调用。仅在传入 `tools` 时生效，支持该功能的模型默认为 `true`。"
+          },
+          "response_format": {
+            "type": "object",
+            "description": "根据模型支持情况，选择文本或 JSON 输出格式。",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "json_object",
+                  "json_schema"
+                ],
+                "description": "使用 `json_object` 时，请在提示词中明确要求返回 JSON。使用 `json_schema` 时，需同时提供 `json_schema` 对象。"
+              },
+              "json_schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "schema"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "结构名称。",
+                    "maxLength": 64
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "结构化结果的用途。"
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "描述结果的 JSON Schema。",
+                    "additionalProperties": true
+                  },
+                  "strict": {
+                    "type": "boolean",
+                    "description": "要求回复严格符合指定的 Schema。默认为 `false`。",
+                    "nullable": true
+                  }
+                },
+                "x-valid-when": {
+                  "type": [
+                    "json_schema"
+                  ]
+                }
+              }
+            }
+          },
           "reasoning_effort": {
             "type": "string",
-            "description": "省略此字段可使用模型默认的推理强度。OpenAI 模型常用档位有 `none`、`low`、`medium`、`high` 和 `xhigh`，部分模型还支持 `max`。Gemini 模型常用档位有 `low`、`medium` 和 `high`，部分模型还支持 `minimal` 或 `xhigh`。各模型支持的档位不同，传入不支持的档位可能导致上游渠道报错。Claude 的 OpenAI 兼容接口会忽略此字段。"
+            "description": "省略此字段可使用模型默认的推理强度，并避免与 `temperature` 或 `top_p` 冲突。推荐档位按模型家族收窄。GPT-5.6 与 GPT-6 系列在上游渠道开放时最高支持 `max` 档位。平台按字符串转发，不逐模型校验档位，传入不支持的档位可能导致上游渠道报错。Claude 的 OpenAI 兼容接口会忽略此字段。",
+            "enum": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "nullable": true,
+            "x-valid-when": {
+              "model": [
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-5.2",
+                "gpt-5.6-luna",
+                "gpt-5.6-sol",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.1-terra",
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen",
+                "gemini-4-neon"
+              ]
+            },
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gpt-5.2"
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-5.6-luna",
+                      "gpt-5.6-sol",
+                      "gpt-6-luna",
+                      "gpt-6-sol",
+                      "gpt-6.1-terra"
+                    ]
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6-astra",
+                      "gpt-6.1-sol"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-3.5-flash"
+                  },
+                  "set_options": [
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-3.1-pro",
+                      "gemini-3.8-flash"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-4-hydrogen",
+                      "gemini-4-neon"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                }
+              ]
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "最多附加 16 对字符串键值。键最长 64 个字符，值最长 512 个字符。",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxProperties": 16,
+            "nullable": true
+          },
+          "store": {
+            "type": "boolean",
+            "description": "请求保存回复。平台默认转发此设置，实际支持情况取决于账号及上游渠道策略。",
+            "nullable": true
+          },
+          "verbosity": {
+            "type": "string",
+            "description": "在支持的模型上控制最终回复的详细程度。",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "logprobs": {
+            "type": "boolean",
+            "description": "在支持的模型上返回 token 的对数概率。",
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "integer",
+            "description": "当 `logprobs` 为 `true` 时，指定每个位置返回的高概率候选 token 数量，范围为 0 到 20。",
+            "minimum": 0,
+            "maximum": 20,
+            "nullable": true,
+            "x-valid-when": {
+              "logprobs": [
+                true
+              ]
+            }
           },
           "prompt_cache_key": {
             "type": "string",

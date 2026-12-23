@@ -3,7 +3,7 @@
   "info": {
     "title": "Chat Completions API",
     "version": "1.0.0",
-    "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 22 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-5-5`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
+    "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 29 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/v1/chat/completions": {
       "post": {
         "summary": "Chat Completions API",
-        "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 22 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-5-5`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.",
+        "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 29 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.",
         "operationId": "createChatCompletion",
         "x-capability": "chat",
         "tags": [
@@ -119,6 +119,37 @@
                       }
                     ],
                     "tool_choice": "auto"
+                  }
+                },
+                "structured": {
+                  "summary": "Extract a city as JSON",
+                  "value": {
+                    "model": "gpt-6-sol",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "Extract the city from “Paris, France”."
+                      }
+                    ],
+                    "response_format": {
+                      "type": "json_schema",
+                      "json_schema": {
+                        "name": "city_result",
+                        "strict": true,
+                        "schema": {
+                          "type": "object",
+                          "properties": {
+                            "city": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "city"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -281,23 +312,30 @@
               "gpt-6.2-astra",
               "gpt-6.2-sol",
               "gpt-5.2",
+              "gpt-5.6-luna",
+              "gpt-5.6-sol",
               "gpt-6-astra",
               "gpt-6.1-sol",
               "gpt-6.1-terra",
               "claude-fable-5",
               "claude-fable-5-1",
               "claude-fable-5-2",
+              "claude-haiku-4-5",
+              "claude-haiku-4-5-20251001",
               "claude-haiku-5-5",
+              "claude-opus-4-6",
               "claude-opus-4-7",
               "claude-opus-4-8",
               "claude-opus-5",
               "claude-opus-5-5",
+              "claude-sonnet-4-6",
               "claude-sonnet-5",
               "claude-sonnet-5-5",
               "gemini-3.5-flash",
               "gemini-3.1-pro",
               "gemini-3.8-flash",
-              "gemini-4-hydrogen"
+              "gemini-4-hydrogen",
+              "gemini-4-neon"
             ],
             "description": "Model ID. Sampling and reasoning controls vary by model.",
             "example": "gpt-6-sol"
@@ -388,6 +426,12 @@
             "maximum": 2,
             "nullable": true
           },
+          "seed": {
+            "type": "integer",
+            "description": "Beta sampling seed. Using the same seed does not guarantee identical results.",
+            "format": "int64",
+            "nullable": true
+          },
           "tools": {
             "type": "array",
             "description": "Declare functions your application can execute. Read `message.tool_calls` and return one `tool` message per call.",
@@ -398,9 +442,237 @@
           "tool_choice": {
             "$ref": "#/components/schemas/ToolChoice"
           },
+          "parallel_tool_calls": {
+            "type": "boolean",
+            "description": "Allow multiple tool calls in one turn. Applies only when you supply `tools` and defaults to `true` on supported models."
+          },
+          "response_format": {
+            "type": "object",
+            "description": "Choose a text or JSON response format supported by the model.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "json_object",
+                  "json_schema"
+                ],
+                "description": "For `json_object`, explicitly request JSON in your prompt. For `json_schema`, also provide `json_schema`."
+              },
+              "json_schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "schema"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Schema name.",
+                    "maxLength": 64
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "Purpose of the structured result."
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "JSON Schema describing the result.",
+                    "additionalProperties": true
+                  },
+                  "strict": {
+                    "type": "boolean",
+                    "description": "Require the response to match the schema. Defaults to `false`.",
+                    "nullable": true
+                  }
+                },
+                "x-valid-when": {
+                  "type": [
+                    "json_schema"
+                  ]
+                }
+              }
+            }
+          },
           "reasoning_effort": {
             "type": "string",
-            "description": "Omit this field to use the model’s default reasoning effort. Common levels for OpenAI models include `none`, `low`, `medium`, `high`, and `xhigh`. Some models also support `max`. Common Gemini levels include `low`, `medium`, and `high`. Some Gemini models also support `minimal` or `xhigh`. Supported levels vary by model. An unsupported level can cause the upstream provider to return an error. Claude’s OpenAI-compatible API ignores this field."
+            "description": "Omit this field to use the model’s default reasoning effort and avoid conflicts with `temperature` or `top_p`. Available options narrow by model family. GPT-5.6 and GPT-6 models support up to `max` where enabled by the upstream provider. The platform forwards this string without per-model validation, so an unsupported level may cause the upstream provider to return an error. Claude’s OpenAI-compatible API ignores this field.",
+            "enum": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "nullable": true,
+            "x-valid-when": {
+              "model": [
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-5.2",
+                "gpt-5.6-luna",
+                "gpt-5.6-sol",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.1-terra",
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen",
+                "gemini-4-neon"
+              ]
+            },
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gpt-5.2"
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-5.6-luna",
+                      "gpt-5.6-sol",
+                      "gpt-6-luna",
+                      "gpt-6-sol",
+                      "gpt-6.1-terra"
+                    ]
+                  },
+                  "set_options": [
+                    "none",
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6-astra",
+                      "gpt-6.1-sol"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-3.5-flash"
+                  },
+                  "set_options": [
+                    "minimal",
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-3.1-pro",
+                      "gemini-3.8-flash"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-4-hydrogen",
+                      "gemini-4-neon"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                }
+              ]
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Attach up to 16 string pairs. Keys can contain up to 64 characters and values up to 512.",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxProperties": 16,
+            "nullable": true
+          },
+          "store": {
+            "type": "boolean",
+            "description": "Request storage of the completion. The platform forwards this preference by default, subject to account and provider policies.",
+            "nullable": true
+          },
+          "verbosity": {
+            "type": "string",
+            "description": "Control the detail of the final answer on supported models.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "logprobs": {
+            "type": "boolean",
+            "description": "Return token log probabilities when the model supports them.",
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "integer",
+            "description": "When `logprobs` is `true`, choose how many likely tokens to return per position (0 to 20).",
+            "minimum": 0,
+            "maximum": 20,
+            "nullable": true,
+            "x-valid-when": {
+              "logprobs": [
+                true
+              ]
+            }
           },
           "prompt_cache_key": {
             "type": "string",
