@@ -3,7 +3,7 @@
   "info": {
     "title": "Chat Completions API",
     "version": "1.0.0",
-    "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 29 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
+    "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 28 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/v1/chat/completions": {
       "post": {
         "summary": "Chat Completions API",
-        "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 29 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.2`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.",
+        "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 28 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.",
         "operationId": "createChatCompletion",
         "x-capability": "chat",
         "tags": [
@@ -279,7 +279,6 @@
               "gpt-6-sol",
               "gpt-6.2-astra",
               "gpt-6.2-sol",
-              "gpt-5.2",
               "gpt-5.6-luna",
               "gpt-5.6-sol",
               "gpt-6-astra",
@@ -426,7 +425,6 @@
                 "gpt-6-sol",
                 "gpt-6.2-astra",
                 "gpt-6.2-sol",
-                "gpt-5.2",
                 "gpt-5.6-luna",
                 "gpt-5.6-sol",
                 "gpt-6-astra",
@@ -441,20 +439,6 @@
             },
             "x-linkage": {
               "rules": [
-                {
-                  "when": {
-                    "field": "model",
-                    "operator": "eq",
-                    "value": "gpt-5.2"
-                  },
-                  "set_options": [
-                    "low",
-                    "medium",
-                    "high",
-                    "xhigh",
-                    "none"
-                  ]
-                },
                 {
                   "when": {
                     "field": "model",

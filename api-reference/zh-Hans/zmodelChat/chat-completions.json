@@ -3,7 +3,7 @@
   "info": {
     "title": "对话补全接口",
     "version": "1.0.0",
-    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 29 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
+    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 28 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
   },
   "servers": [
     {
@@ -21,7 +21,7 @@
     "/v1/chat/completions": {
       "post": {
         "summary": "对话补全接口",
-        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 29 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.2`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。",
+        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 28 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。",
         "operationId": "createChatCompletion",
         "x-capability": "chat",
         "tags": [
@@ -279,7 +279,6 @@
               "gpt-6-sol",
               "gpt-6.2-astra",
               "gpt-6.2-sol",
-              "gpt-5.2",
               "gpt-5.6-luna",
               "gpt-5.6-sol",
               "gpt-6-astra",
@@ -426,7 +425,6 @@
                 "gpt-6-sol",
                 "gpt-6.2-astra",
                 "gpt-6.2-sol",
-                "gpt-5.2",
                 "gpt-5.6-luna",
                 "gpt-5.6-sol",
                 "gpt-6-astra",
@@ -441,20 +439,6 @@
             },
             "x-linkage": {
               "rules": [
-                {
-                  "when": {
-                    "field": "model",
-                    "operator": "eq",
-                    "value": "gpt-5.2"
-                  },
-                  "set_options": [
-                    "low",
-                    "medium",
-                    "high",
-                    "xhigh",
-                    "none"
-                  ]
-                },
                 {
                   "when": {
                     "field": "model",
