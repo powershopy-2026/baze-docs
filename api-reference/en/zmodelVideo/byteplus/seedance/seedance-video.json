@@ -3,7 +3,7 @@
   "info": {
     "title": "Seedance Video Generation",
     "version": "1.0.0",
-    "description": "Create an asynchronous video generation task on the baze platform using the BytePlus native API. Use the returned `id` to check its status and retrieve `content.video_url` when the task succeeds. The models below are available through this channel.\n\n## Seedance 2.6 series and Seedance 2.5\n\nGenerate up to 30 seconds of video from text, a first frame, a pair of first and last frames, or reference media. You can also edit or extend a video. Output can include synchronized stereo audio or be silent. The models accept audio alone and support prompts in 11 languages.\n\n| Model | Reference images | Reference videos | Reference audio clips |\n| --- | ---: | ---: | ---: |\n| Dreamina-Seedance-2.6 | 30 | 10 | 10 |\n| Dreamina-Seedance-2.6-flash | 10 | 5 | 5 |\n| Dreamina-Seedance-2.5 | 30 | 10 | 10 |\n\nThese are per-request limits. Each reference video or audio clip must be 2–30 seconds long. Video and audio each have a separate 30-second total limit. The video you edit must be 4–30 seconds long. Set `ratio=adaptive` for edits, extensions and first-frame or first-and-last-frame input. For edits, also set `duration=-1`. Only Dreamina-Seedance-2.5 supports draft mode.\n\n## Earlier models\n\n* Seedance 2.0 series supports text, first-frame, first-and-last-frame and reference generation, editing and extension, with up to 9 images, 3 videos and 3 audio clips. Audio requires at least one image or video.\n* Seedance 1.0 Pro and Pro Fast support text or a first frame. Pro also accepts a last frame."
+    "description": "This document describes the input and output parameters of the Create Video Generation Task API for your reference when using the interface. The model generates videos based on the input images and text information. After generation is complete, you can query the task by conditions and obtain the generated video.\n\n## Model Capabilities\n\n* **Seedance 2.5 series (audio/silent videos)**\n   * **Multimodal Reference-to-Video**: Input reference images (0-30) + reference videos (0-10) + reference audio (0-10) + text prompt (optional) to generate 1 target video. Supports audio-only input. Supports generating new videos, editing videos, extending videos, and continuous 30-second video output.\n   * **Image-to-Video (First & Last Frame)**: Input first frame image + last frame image + text prompt (optional) to generate 1 target video.\n   * **Image-to-Video (First Frame)**: Input first frame image + text prompt (optional) to generate 1 target video.\n   * **Text-to-Video**: Input text prompt to generate 1 target video.\n\n* **Seedance 2.0 series (audio/silent videos)**\n   * **Multimodal Reference-to-Video**: Input reference images (0-9) + reference videos (0-3) + reference audio (0-3) + text prompt (optional) to generate 1 target video. Note that audio cannot be input alone; at least 1 reference video or image must be included. Supports generating new videos, editing videos, and extending videos.\n   * **Image-to-Video (First & Last Frame)**: Input first frame image + last frame image + text prompt (optional) to generate 1 target video.\n   * **Image-to-Video (First Frame)**: Input first frame image + text prompt (optional) to generate 1 target video.\n   * **Text-to-Video**: Input text prompt to generate 1 target video.\n\n* **Seedance 1.5 pro (audio/silent videos)**\n   【Image-to-Video (First & Last Frame), Image-to-Video (First Frame), Text-to-Video】\n\n* **Seedance 1.0 pro**\n   【Image-to-Video (First & Last Frame), Image-to-Video (First Frame), Text-to-Video】\n\n* **Seedance 1.0 pro fast**\n   【Image-to-Video (First Frame), Text-to-Video】"
   },
   "servers": [
     {
@@ -16,8 +16,7 @@
       "post": {
         "summary": "Create Video Generation Task",
         "operationId": "createSeedanceVideoTask",
-        "x-capability": "video_generation",
-        "description": "Create an asynchronous video generation task on the baze platform using the BytePlus native API. Use the returned `id` to check its status and retrieve `content.video_url` when the task succeeds. The models below are available through this channel.\n\n## Seedance 2.6 series and Seedance 2.5\n\nGenerate up to 30 seconds of video from text, a first frame, a pair of first and last frames, or reference media. You can also edit or extend a video. Output can include synchronized stereo audio or be silent. The models accept audio alone and support prompts in 11 languages.\n\n| Model | Reference images | Reference videos | Reference audio clips |\n| --- | ---: | ---: | ---: |\n| Dreamina-Seedance-2.6 | 30 | 10 | 10 |\n| Dreamina-Seedance-2.6-flash | 10 | 5 | 5 |\n| Dreamina-Seedance-2.5 | 30 | 10 | 10 |\n\nThese are per-request limits. Each reference video or audio clip must be 2–30 seconds long. Video and audio each have a separate 30-second total limit. The video you edit must be 4–30 seconds long. Set `ratio=adaptive` for edits, extensions and first-frame or first-and-last-frame input. For edits, also set `duration=-1`. Only Dreamina-Seedance-2.5 supports draft mode.\n\n## Earlier models\n\n* Seedance 2.0 series supports text, first-frame, first-and-last-frame and reference generation, editing and extension, with up to 9 images, 3 videos and 3 audio clips. Audio requires at least one image or video.\n* Seedance 1.0 Pro and Pro Fast support text or a first frame. Pro also accepts a last frame.",
+        "description": "This document describes the input and output parameters of the Create Video Generation Task API for your reference when using the interface. The model generates videos based on the input images and text information. After generation is complete, you can query the task by conditions and obtain the generated video.\n\n## Model Capabilities\n\n* **Seedance 2.5 series (audio/silent videos)**\n   * **Multimodal Reference-to-Video**: Input reference images (0-30) + reference videos (0-10) + reference audio (0-10) + text prompt (optional) to generate 1 target video. Supports audio-only input. Supports generating new videos, editing videos, extending videos, and continuous 30-second video output.\n   * **Image-to-Video (First & Last Frame)**: Input first frame image + last frame image + text prompt (optional) to generate 1 target video.\n   * **Image-to-Video (First Frame)**: Input first frame image + text prompt (optional) to generate 1 target video.\n   * **Text-to-Video**: Input text prompt to generate 1 target video.\n\n* **Seedance 2.0 series (audio/silent videos)**\n   * **Multimodal Reference-to-Video**: Input reference images (0-9) + reference videos (0-3) + reference audio (0-3) + text prompt (optional) to generate 1 target video. Note that audio cannot be input alone; at least 1 reference video or image must be included. Supports generating new videos, editing videos, and extending videos.\n   * **Image-to-Video (First & Last Frame)**: Input first frame image + last frame image + text prompt (optional) to generate 1 target video.\n   * **Image-to-Video (First Frame)**: Input first frame image + text prompt (optional) to generate 1 target video.\n   * **Text-to-Video**: Input text prompt to generate 1 target video.\n\n* **Seedance 1.5 pro (audio/silent videos)**\n   【Image-to-Video (First & Last Frame), Image-to-Video (First Frame), Text-to-Video】\n\n* **Seedance 1.0 pro**\n   【Image-to-Video (First & Last Frame), Image-to-Video (First Frame), Text-to-Video】\n\n* **Seedance 1.0 pro fast**\n   【Image-to-Video (First Frame), Text-to-Video】",
         "requestBody": {
           "required": true,
           "content": {
@@ -155,7 +154,7 @@
                 },
                 "Edit Video": {
                   "value": {
-                    "model": "dreamina-seedance-2-6-261215",
+                    "model": "dola-seedream-5-0-pro-260628",
                     "content": [
                       {
                         "type": "text",
@@ -178,7 +177,7 @@
                 },
                 "Extend Video": {
                   "value": {
-                    "model": "dreamina-seedance-2-6-261215",
+                    "model": "dola-seedream-5-0-pro-260628",
                     "content": [
                       {
                         "type": "text",
@@ -211,22 +210,6 @@
                     "duration": 11,
                     "omni_reference_task_type": "extend",
                     "output_format": "mov"
-                  }
-                },
-                "Text-to-video with Seedance 2.6 Flash": {
-                  "value": {
-                    "model": "dreamina-seedance-2-6-flash-261215",
-                    "content": [
-                      {
-                        "type": "text",
-                        "text": "Follow a red kite as it rises above a sunlit beach. Keep the waves audible as the camera tilts up."
-                      }
-                    ],
-                    "resolution": "480p",
-                    "ratio": "16:9",
-                    "duration": 5,
-                    "generate_audio": true,
-                    "watermark": false
                   }
                 }
               }
@@ -285,8 +268,6 @@
           "model": {
             "type": "string",
             "enum": [
-              "dreamina-seedance-2-6-261215",
-              "dreamina-seedance-2-6-flash-261215",
               "seedance-1-0-pro-250528",
               "seedance-1-0-pro-fast-251015",
               "dreamina-seedance-2-0-260128",
@@ -294,13 +275,11 @@
               "dreamina-seedance-2-0-mini-260615",
               "dreamina-seedance-2-5-260628"
             ],
-            "description": "Choose a model ID supported by this native API.",
-            "default": "dreamina-seedance-2-6-261215",
-            "example": "dreamina-seedance-2-6-261215"
+            "description": "The ID of the model you need to call (Model ID)"
           },
           "content": {
             "type": "array",
-            "description": "Provide text, a first frame, first and last frames, or a combination of reference images, videos and audio. A prompt is optional when you supply media. Seedance 2.6 series and Seedance 2.5 accept audio alone. For Seedance 2.0, include an image or video with audio.\n\nFor Seedance 2.x, do not directly upload reference images or videos containing real faces. Use eligible original model outputs, preset virtual avatars or authorized portrait assets.\n\nOnly Dreamina-Seedance-2.5 accepts a `draft_task` in place of new input.",
+            "description": "Input information for the model to generate videos. Supports text, images, audio, video, and draft task IDs.\n\nNote: Seedance 2.5 series and Seedance 2.0 series models do not support directly uploading reference images/videos containing real human faces. To facilitate creators' use of portraits, the platform provides the following solutions:\n\n* Supports using face-containing raw outputs from certain models as input materials\n* Supports using preset virtual avatars as input materials\n* Supports using authorized real-person materials as input\n\nSupports the following combinations:\n* Text\n* Text (optional) + Image\n* Text (optional) + Video\n* Text (optional) + Audio (only Seedance 2.5 series supports audio-only input)\n* Text (optional) + Image + Audio\n* Text (optional) + Image + Video\n* Text (optional) + Video + Audio\n* Text (optional) + Image + Video + Audio\n* Draft task ID: A draft refers to a sample video successfully generated using the Seedance model. The model can generate high-quality final videos based on the draft.\n\n---",
             "items": {
               "oneOf": [
                 {
@@ -333,19 +312,20 @@
           },
           "callback_url": {
             "type": "string",
-            "description": "Provide a URL to receive an HTTP POST on status changes (`queued`, `running`, `succeeded`, `failed` or `expired`). The body follows the native query response schema. When forwarding the callback, the baze platform replaces `id` with the public task ID. Native query and list responses retain the upstream task ID and URLs.\n\nFor `succeeded` and `failed`, the sender retries up to three times if it receives no successful response within 5 seconds. `execution_expires_after` controls when queued or running tasks expire."
+            "description": "The callback notification URL for the generation task results. When the video generation task status changes, the platform will send a POST request to this URL.\n\nThe callback request body structure is the same as the query task API response.\n\nThe callback status includes the following states:\n* queued: In queue.\n* running: Task running.\n* succeeded: Task successful. (If sending fails, i.e., no successful delivery within 5 seconds, retry up to 3 times)\n* failed: Task failed. (If sending fails, i.e., no successful delivery within 5 seconds, retry up to 3 times)\n* expired: Task timed out, meaning the task has been in running or queued state beyond the expiration time. Can be configured via the execution_expires_after field."
           },
           "return_last_frame": {
             "type": "boolean",
-            "description": "Set to `true` to retrieve `content.last_frame_url` when querying the task. The JPEG image has the same dimensions as the video and follows the `watermark` setting. Use it as the first frame of your next video for continuity. The default is `false`.",
+            "description": "true: Return the last frame image of the generated video. When set to true, you can obtain the last frame image through the query video generation task API. The last frame image is in PNG format with the same pixel dimensions as the generated video, without watermarks.\n\nUse this parameter to generate multiple consecutive videos: use the last frame of one video as the first frame of the next video task to quickly generate a sequence of consecutive videos.\n\nfalse: Do not return the last frame image of the generated video.",
             "default": false
           },
           "service_tier": {
             "type": "string",
             "enum": [
-              "default"
+              "default",
+              "flex"
             ],
-            "description": "The baze platform supports only `default` (online inference). You cannot change the tier after submission.",
+            "description": "> The service tier of a submitted task cannot be modified\n> Seedance 2.5 series and Seedance 2.0 series only support online inference mode and do not support this parameter\nCurrently offline inference is not yet supported\n\nSpecifies the service tier for processing this request. Enum values:\n\n* default: Online inference mode, lower RPM and concurrency quotas, suitable for scenarios requiring low-latency inference.\n* flex: Offline inference mode, higher TPD quotas, priced at 50% of online inference, suitable for scenarios with less stringent latency requirements.",
             "default": "default"
           },
           "execution_expires_after": {
@@ -357,29 +337,13 @@
           },
           "generate_audio": {
             "type": "boolean",
-            "description": "For the Seedance 2.6 series, Seedance 2.5 and the Seedance 2.0 series, `true` generates synchronized stereo audio regardless of the input channel count. The model can generate speech, sound effects and music. Put dialogue in double quotes in your prompt. Set `false` for silent video.",
-            "default": true,
-            "x-valid-when": {
-              "model": [
-                "dreamina-seedance-2-6-261215",
-                "dreamina-seedance-2-6-flash-261215",
-                "dreamina-seedance-2-5-260628",
-                "dreamina-seedance-2-0-260128",
-                "dreamina-seedance-2-0-fast-260128",
-                "dreamina-seedance-2-0-mini-260615"
-              ]
-            }
+            "description": "> Only supported by Seedance 2.5, Seedance 2.0 series, and Seedance 1.5 pro\n\nControls whether the generated video contains synchronized audio.\n\n* true: The model outputs video with synchronized audio. The model automatically generates matching voice, sound effects, and background music based on the text prompt and visual content. It is recommended to place dialogue in double quotes for better audio generation. For example: The man stops the woman and says, \"Remember, never point your finger at the moon.\"\n* false: The model outputs video without audio.\n\nNote: Generated audio videos are all mono, regardless of the input audio channel count.",
+            "default": true
           },
           "draft": {
             "type": "boolean",
-            "description": "Only Dreamina-Seedance-2.5 (flagship) supports draft mode. Set `draft: true` and `resolution=480p` to preview the composition, camera movement and action. Other resolutions cause an error. The default `false` generates a regular video.\n\nDreamina-Seedance-2.6 and Dreamina-Seedance-2.6-flash do not support drafts. The gateway rejects `draft: true` or `draft_task` with `400 invalid_request` before submission.",
-            "default": false,
-            "example": false,
-            "x-valid-when": {
-              "model": [
-                "dreamina-seedance-2-5-260628"
-              ]
-            }
+            "description": "> Only supported by Seedance 1.5 pro\n\nControls whether to enable draft mode.\n\n* true: Enable draft mode to generate a preview video, quickly verifying whether the scene structure, camera movement, subject actions, and prompt intent meet expectations. Consumes fewer tokens than normal video, reducing cost.\n* false: Disable draft mode and generate a normal video.\n\nNote: When draft mode is enabled, Draft videos are generated at 480p resolution (using other resolutions will cause an error). The last frame return feature is not supported, and offline inference is not supported.",
+            "default": false
           },
           "tools": {
             "type": "array",
@@ -395,7 +359,7 @@
           },
           "priority": {
             "type": "integer",
-            "description": "Seedance 2.6 series, Seedance 2.5 and Seedance 2.0 series support priorities from `0` (default) to `9`, subject to your account limit. Within the same inference endpoint, higher priorities run first. Requests with equal priority run in arrival order. Priority does not interrupt running tasks or affect other endpoints.",
+            "description": "> Only supported by Seedance 2.5 series and Seedance 2.0 series. (Please contact sales for the maximum priority available per user)\n\nSets the execution priority of the current request, determining its position in the queue. Range: 0-9, higher values indicate higher priority.\n\nBy default, requests are executed in FIFO (First In, First Out) order. When a higher priority is set, the request will jump ahead of all lower-priority requests under the same Endpoint.\n\nNotes:\n* Requests with the same priority are still ordered by FIFO.\n* Priority only affects queue order and does not interrupt currently running (status=running) tasks.\n* Priority only takes effect within the same Endpoint and does not affect other Endpoints.\n* Offline inference mode (service_tier=flex) does not support priority configuration.\n\n**Example**:\n\nAn Endpoint currently has 3 queued (status=queued) tasks in the queue, all with priority 0 (default).\n\nQueue: [Task A: priority=0] -> [Task B: priority=0] -> [Task C: priority=0]\n\nWhen a new request with priority=5 is submitted, it goes directly to the front of the queue:\n\nQueue: [New Request: priority=5] -> [Task A: priority=0] -> [Task B: priority=0] -> [Task C: priority=0]",
             "default": 0,
             "minimum": 0,
             "maximum": 9
@@ -403,93 +367,27 @@
           "resolution": {
             "type": "string",
             "enum": [
+              "480p",
               "720p",
               "1080p",
-              "480p",
               "4k"
             ],
-            "description": "Choose an output resolution. The default for Seedance 2.x is `720p`.\n\n* Dreamina-Seedance-2.6 supports `720p`, `1080p` (10-bit) and `4k` (10-bit). It does not support `480p`.\n* Dreamina-Seedance-2.6-flash supports `480p`, `720p` and `1080p` (10-bit). It does not support `4k`.\n* Dreamina-Seedance-2.5 supports `480p`, `720p`, `1080p` (10-bit) and `4k` (10-bit).\n* Seedance 2.0 supports `480p`, `720p`, `1080p` and `4k` (10-bit). Fast and Mini support only `480p` and `720p`.\n* Seedance 1.0 Pro and Pro Fast support `480p`, `720p` and `1080p` (default).\n\nCheck player compatibility for 10-bit H.265/HEVC output. For `mov` encoding, see `output_format`.",
-            "default": "720p",
-            "example": "720p",
-            "x-linkage": {
-              "rules": [
-                {
-                  "when": {
-                    "field": "model",
-                    "operator": "in",
-                    "value": [
-                      "dreamina-seedance-2-6-261215"
-                    ]
-                  },
-                  "set_options": [
-                    "720p",
-                    "1080p",
-                    "4k"
-                  ]
-                },
-                {
-                  "when": {
-                    "field": "model",
-                    "operator": "in",
-                    "value": [
-                      "dreamina-seedance-2-6-flash-261215",
-                      "seedance-1-0-pro-250528",
-                      "seedance-1-0-pro-fast-251015"
-                    ]
-                  },
-                  "set_options": [
-                    "720p",
-                    "1080p",
-                    "480p"
-                  ]
-                },
-                {
-                  "when": {
-                    "field": "model",
-                    "operator": "in",
-                    "value": [
-                      "dreamina-seedance-2-5-260628",
-                      "dreamina-seedance-2-0-260128"
-                    ]
-                  },
-                  "set_options": [
-                    "720p",
-                    "1080p",
-                    "480p",
-                    "4k"
-                  ]
-                },
-                {
-                  "when": {
-                    "field": "model",
-                    "operator": "in",
-                    "value": [
-                      "dreamina-seedance-2-0-fast-260128",
-                      "dreamina-seedance-2-0-mini-260615"
-                    ]
-                  },
-                  "set_options": [
-                    "720p",
-                    "480p"
-                  ]
-                }
-              ]
-            }
+            "description": "> Seedance 2.5 series, Seedance 2.0 series, and Seedance 1.5 pro default: `720p`\n> Seedance 1.0 pro & pro-fast default: `1080p`\n\nVideo resolution. Enum values:\n\n* 480p: Supported by Seedance 2.5 series, Seedance 2.0 series, Seedance 1.5 pro, and Seedance 1.0 pro & pro-fast.\n* 720p: Supported by all models.\n* 1080p: Not supported by Seedance 2.0 Fast and Seedance 2.0 Mini.\n* 4k: Only supported by Seedance 2.0.\n\n```Note\n- Compared to typical 8-bit color depth, Seedance 2.0 4k output uses 10-bit encoding, fully preserving rich color gradations and smooth transitions, meeting professional film production and HDR video content requirements.\n- 4k videos are output in H.265 (HEVC) format; some players/browsers may not support direct playback.",
+            "default": "720p"
           },
           "ratio": {
             "type": "string",
             "enum": [
-              "adaptive",
               "16:9",
               "4:3",
               "1:1",
               "3:4",
               "9:16",
-              "21:9"
+              "21:9",
+              "adaptive"
             ],
-            "description": "With `adaptive`, the model selects the aspect ratio from the prompt or input media. Read `ratio` in the task response for the result.\n\n* Seedance 2.6 series and Seedance 2.5 require `adaptive` when editing or extending a video or supplying a first frame with or without a last frame. The output keeps the aspect ratio of the selected video or the first frame. For text or reference generation, choose `adaptive` or a fixed ratio.\n* Seedance 2.0 series supports `adaptive` or a fixed ratio. Seedance 1.0 defaults to `16:9` for text and allows `adaptive` only for image input. A fixed ratio that differs from the image may cause center cropping.\n\nPixel dimensions (width × height) depend on the model. At `480p`, the first model column applies only to 2.6 Flash and 2.5. At `4k` it applies only to 2.6 and 2.5. Seedance 2.0 Fast and Mini stop at `720p`.\n\n| Resolution | Ratio | 2.6 / 2.6 Flash / 2.5 | 2.0 series | 1.0 series |\n| --- | --- | --- | --- | --- |\n| 480p | 16:9 | 854×480 | 864×496 | 864×480 |\n| 480p | 4:3 | 752×560 | 752×560 | 736×544 |\n| 480p | 1:1 | 640×640 | 640×640 | 640×640 |\n| 480p | 3:4 | 560×752 | 560×752 | 544×736 |\n| 480p | 9:16 | 480×854 | 496×864 | 480×864 |\n| 480p | 21:9 | 992×432 | 992×432 | 960×416 |\n| 720p | 16:9 | 1280×720 | 1280×720 | 1248×704 |\n| 720p | 4:3 | 1112×834 | 1112×834 | 1120×832 |\n| 720p | 1:1 | 960×960 | 960×960 | 960×960 |\n| 720p | 3:4 | 834×1112 | 834×1112 | 832×1120 |\n| 720p | 9:16 | 720×1280 | 720×1280 | 704×1248 |\n| 720p | 21:9 | 1470×630 | 1470×630 | 1504×640 |\n| 1080p | 16:9 | 1920×1080 | 1920×1080 | 1920×1088 |\n| 1080p | 4:3 | 1664×1248 | 1664×1248 | 1664×1248 |\n| 1080p | 1:1 | 1440×1440 | 1440×1440 | 1440×1440 |\n| 1080p | 3:4 | 1248×1664 | 1248×1664 | 1248×1664 |\n| 1080p | 9:16 | 1080×1920 | 1080×1920 | 1088×1920 |\n| 1080p | 21:9 | 2206×946 | 2206×946 | 2176×928 |\n| 4K | 16:9 | 3840×2160 | 3840×2160 | - |\n| 4K | 4:3 | 3326×2494 | 3326×2494 | - |\n| 4K | 1:1 | 2880×2880 | 2880×2880 | - |\n| 4K | 3:4 | 2494×3326 | 2494×3326 | - |\n| 4K | 9:16 | 2160×3840 | 2160×3840 | - |\n| 4K | 21:9 | 4398×1886 | 4398×1886 | - |",
-            "default": "adaptive",
-            "example": "adaptive"
+            "description": "> Seedance 2.5 series, Seedance 2.0 series, and Seedance 1.5 pro default: `adaptive`\n> Other models: Text-to-Video default `16:9`, Image-to-Video default `adaptive`\n\nThe aspect ratio of the generated video. See the table below for pixel dimensions for different aspect ratios.\n\n* 16:9\n* 4:3\n* 1:1\n* 3:4\n* 9:16\n* 21:9\n* adaptive: Automatically selects the most suitable aspect ratio based on input (see details below)\n\n**adaptive Rules**\n\nWhen ratio is set to adaptive, the model automatically adjusts the aspect ratio based on the generation scenario. The actual video aspect ratio can be obtained from the ratio field returned by the query video generation task API.\n\n**Supported models:**\n* Seedance 2.5 series, Seedance 2.0 series, and Seedance 1.5 Pro supported\n* Other models only supported in Image-to-Video scenarios\n\n**Rules:**\n* Text-to-Video: Based on the input prompt, intelligently selects the most suitable aspect ratio.\n* First Frame / First & Last Frame: Automatically selects the closest aspect ratio based on the uploaded first frame image ratio.\n* Multimodal Reference-to-Video: Determines based on user prompt intent. If it is first-frame video/editing video/extending video, selects the closest aspect ratio based on that image/video; otherwise, selects the closest aspect ratio based on the first media file (priority: video > image).\n\nPixel dimensions corresponding to different aspect ratios\n\nNote: For Image-to-Video, if the selected aspect ratio does not match the uploaded image ratio, the platform will crop your image from the center.\n\n| Resolution | Aspect Ratio | Pixel Dimensions Seedance 2.5 Series | Pixel Dimensions Seedance 2.0 Series | Pixel Dimensions Seedance 1.5 pro | Pixel Dimensions Seedance 1.0 Series |\n|---|---|---|---|---|---|\n| 480p | 16:9 | 864x496 | 864x496 | 864x496 | 864x480 |\n| | 4:3 | 752x560 | 752x560 | 752x560 | 736x544 |\n| | 1:1 | 640x640 | 640x640 | 640x640 | 640x640 |\n| | 3:4 | 560x752 | 560x752 | 560x752 | 544x736 |\n| | 9:16 | 496x864 | 496x864 | 496x864 | 480x864 |\n| | 21:9 | 992x432 | 992x432 | 992x432 | 960x416 |\n| 720p | 16:9 | 1280x720 | 1280x720 | 1280x720 | 1248x704 |\n| | 4:3 | 1112x834 | 1112x834 | 1112x834 | 1120x832 |\n| | 1:1 | 960x960 | 960x960 | 960x960 | 960x960 |\n| | 3:4 | 834x1112 | 834x1112 | 834x1112 | 832x1120 |\n| | 9:16 | 720x1280 | 720x1280 | 720x1280 | 704x1248 |\n| | 21:9 | 1470x630 | 1470x630 | 1470x630 | 1504x640 |\n| 1080p (Not supported by Seedance 2.5, Seedance 2.0 Fast, Seedance 2.0 Mini) | 16:9 | - | 1920x1080 | 1920x1080 | 1920x1088 |\n| | 4:3 | - | 1664x1248 | 1664x1248 | 1664x1248 |\n| | 1:1 | - | 1440x1440 | 1440x1440 | 1440x1440 |\n| | 3:4 | - | 1248x1664 | 1248x1664 | 1248x1664 |\n| | 9:16 | - | 1080x1920 | 1080x1920 | 1088x1920 |\n| | 21:9 | - | 2206x946 | 2206x946 | 2176x928 |\n| 4K (Only supported by Seedance 2.0) | 16:9 | - | 3840x2160 | - | - |\n| | 4:3 | - | 3326x2494 | - | - |\n| | 1:1 | - | 2880x2880 | - | - |\n| | 3:4 | - | 2494x3326 | - | - |\n| | 9:16 | - | 2160x3840 | - | - |\n| | 21:9 | - | 4398x1886 | - | - |",
+            "default": "adaptive"
           },
           "output_format": {
             "type": "string",
@@ -497,55 +395,33 @@
               "mp4",
               "mov"
             ],
-            "description": "Dreamina-Seedance-2.6, Dreamina-Seedance-2.6-flash and Dreamina-Seedance-2.5 support `mp4` (default) and `mov`.\n\n* mp4: Universal format with the best compatibility, using standard color precision. Can be played directly on web pages, mobile devices, various players, and distribution platforms.\n* mov: Professional high color precision format, better preserving color and brightness consistency. Suitable for professional post-processing such as color grading, compositing, and synthesis. Recommended for video editing and video extension scenarios.\n\n**mov format playback compatibility**\n\nmov format uses professional encoding (H.264 video encoding + yuv444p chroma subsampling + PCM audio encoding), which may not be compatible with some players. The following are common players that support mov format playback:\n\n| Player | macOS | Windows |\n|---|---|---|\n| IINA | ✓ | ✕ |\n| VLC | ✓ | ✓ |\n| mpv | ✓ | ✓ |\n| ffplay | ✓ | ✓ |",
-            "default": "mp4",
-            "x-valid-when": {
-              "model": [
-                "dreamina-seedance-2-6-261215",
-                "dreamina-seedance-2-6-flash-261215",
-                "dreamina-seedance-2-5-260628"
-              ]
-            }
+            "description": "Output video format.\n\n* mp4: Universal format with the best compatibility, using standard color precision. Can be played directly on web pages, mobile devices, various players, and distribution platforms.\n* mov: Professional high color precision format, better preserving color and brightness consistency. Suitable for professional post-processing such as color grading, compositing, and synthesis. Recommended for video editing and video extension scenarios.\n\n**mov format playback compatibility**\n\nmov format uses professional encoding (H.264 video encoding + yuv444p chroma subsampling + PCM audio encoding), which may not be compatible with some players. The following are common players that support mov format playback:\n\n| Player | macOS | Windows |\n|---|---|---|\n| IINA | ✓ | ✕ |\n| VLC | ✓ | ✓ |\n| mpv | ✓ | ✓ |\n| ffplay | ✓ | ✓ |\n\n**Model support:** Seedance 2.5",
+            "default": "mp4"
           },
           "duration": {
             "type": "integer",
-            "description": "Set the output length in whole seconds. This schema uses `5` as a common default across models.\n\n* Dreamina-Seedance-2.6, Dreamina-Seedance-2.6-flash and Dreamina-Seedance-2.5 accept `[4, 30]` or `-1`. ModelArk defaults to `-1` for these models when you omit the field. For edits, set `-1` to preserve the source duration.\n* Seedance 2.0 series accepts `[4, 15]` or `-1`.\n* Seedance 1.0 Pro and Pro Fast accept `[2, 12]`.\n\nWith `-1`, the model chooses the duration. For Seedance 2.6 series and Seedance 2.5, the gateway estimates and reserves the cost of 30 seconds, then settles the charge using `usage.completion_tokens` returned in the final task state. Query `duration` to see the actual length.",
+            "description": "Video duration, integer only, in seconds.\n\n* Seedance 1.0 pro, Seedance 1.0 pro fast: [2, 12] s.\n* Seedance 1.5 pro: [4, 12] or set to -1\n* Seedance 2.0 series: [4, 15] or set to -1\n* Seedance 2.5 series: [2, 30] or set to -1\n\n**Note**\n\nSeedance 2.5 series, Seedance 2.0 series, and Seedance 1.5 pro support two configuration methods:\n* Specify exact duration: Any integer within the valid range.\n* Smart mode: Set to -1 to let the model choose the appropriate video length (in whole seconds) within the valid range. The actual generated video duration can be obtained from the duration field returned by the query video generation task API. Note that video duration is related to billing, so set it carefully.",
             "default": 5,
             "minimum": -1,
             "maximum": 30
           },
           "frames": {
             "type": "integer",
-            "description": "> Only Seedance 1.0 Pro and Pro Fast support `frames`.\n> Choose either duration or frames; frames takes priority over duration. If you want to generate videos with fractional seconds, it is recommended to specify frames.\n\nThe number of frames for the generated video. By specifying the frame count, you can flexibly control the video length and generate videos with fractional seconds.\n\nDue to frames value constraints, only limited fractional seconds are supported. You need to calculate the closest frame count using the formula.\n\n* Formula: frames = duration x frame rate (24).\n* Range: Supports all integer values in the [29, 289] range that satisfy the format 25 + 4n, where n is a positive integer.\n\nExample: To generate a 2.4-second video, frames = 2.4 x 24 = 57.6. Since frames does not support 57.6, you can only choose the closest value. According to 25+4n, the closest frame count is 57, and the actual generated video is 57/24 = 2.375 seconds.",
+            "description": "> Temporarily not supported by Seedance 2.5 series, Seedance 2.0 series, and Seedance 1.5 pro\n> Choose either duration or frames; frames takes priority over duration. If you want to generate videos with fractional seconds, it is recommended to specify frames.\n\nThe number of frames for the generated video. By specifying the frame count, you can flexibly control the video length and generate videos with fractional seconds.\n\nDue to frames value constraints, only limited fractional seconds are supported. You need to calculate the closest frame count using the formula.\n\n* Formula: frames = duration x frame rate (24).\n* Range: Supports all integer values in the [29, 289] range that satisfy the format 25 + 4n, where n is a positive integer.\n\nExample: To generate a 2.4-second video, frames = 2.4 x 24 = 57.6. Since frames does not support 57.6, you can only choose the closest value. According to 25+4n, the closest frame count is 57, and the actual generated video is 57/24 = 2.375 seconds.",
             "minimum": 29,
-            "maximum": 289,
-            "x-valid-when": {
-              "model": [
-                "seedance-1-0-pro-250528",
-                "seedance-1-0-pro-fast-251015"
-              ]
-            }
+            "maximum": 289
           },
           "seed": {
             "type": "integer",
-            "format": "int32",
-            "description": "Choose a seed in `[-1, 2147483647]`. Omit the field or use `-1` for a random seed. Reusing a fixed seed with the same inputs can produce similar results, but exact matches are not guaranteed.",
+            "description": "> Temporarily not supported by Seedance 2.5 series and Seedance 2.0 series\n\nSeed integer for controlling the randomness of generated content. Range: integer in [-1, 2^32-1].\n\nNotes:\n* With the same request, if the model receives different seed values (e.g., not specifying a seed, setting seed to -1 which uses a random number, or manually changing the seed value), different results will be generated.\n* With the same request, if the model receives the same seed value, similar results will be generated, but exact consistency is not guaranteed.",
             "default": -1,
             "minimum": -1,
-            "maximum": 2147483647,
-            "example": -1
+            "maximum": 4294967295
           },
           "camera_fixed": {
             "type": "boolean",
-            "description": "Only Seedance-1.0-pro and Seedance-1.0-pro-fast support this setting. `true` adds an instruction to keep the camera still. Results can vary. The default is `false`. Do not use it with reference images.",
-            "default": false,
-            "example": false,
-            "x-valid-when": {
-              "model": [
-                "seedance-1-0-pro-250528",
-                "seedance-1-0-pro-fast-251015"
-              ]
-            }
+            "description": "> Not supported in reference image scenarios, temporarily not supported by Seedance 2.5 series and Seedance 2.0 series\n\nWhether to fix the camera.\n\n* true: Fix the camera. The platform will append fixed camera instructions to the user prompt, but the actual effect is not guaranteed.\n* false: Do not fix the camera.",
+            "default": false
           },
           "watermark": {
             "type": "boolean",
@@ -561,14 +437,7 @@
               "extend"
             ],
             "default": "auto",
-            "description": "For Dreamina-Seedance-2.6, Dreamina-Seedance-2.6-flash and Dreamina-Seedance-2.5, choose how to use reference media.\n\n* `auto` (default) lets the model infer the task from the prompt and media. Incompatible settings can cause an asynchronous `InvalidParameter.TaskTypeConstraint` error.\n* `reference` generates a new video. Use any supported `ratio` and `duration`.\n* `edit` requires at least one `reference_video`, `ratio=adaptive` and `duration=-1`. The video selected for editing must be 4–30 seconds long.\n* `extend` requires at least one `reference_video` and `ratio=adaptive`. Specify in your prompt whether to extend the beginning or end.\n\nChoosing a task type triggers validation at submission. If the model later infers a different task from the prompt, the task can still fail with `InvalidParameter.TaskTypeMismatch`.",
-            "x-valid-when": {
-              "model": [
-                "dreamina-seedance-2-6-261215",
-                "dreamina-seedance-2-6-flash-261215",
-                "dreamina-seedance-2-5-260628"
-              ]
-            }
+            "description": "> Only supported by Seedance 2.5 series\n\n**Task Type Guidance**\n\nSeedance 2.5 **multimodal reference-to-video tasks** include 3 sub-task types: reference video generation, video editing, and video extension. Different task types have specific parameter constraints. To reduce asynchronous errors after task creation, you can specify the sub-task type via this parameter to validate constraints in advance.\n\n* By default, i.e. `omni_reference_task_type=auto`: The model automatically determines the task type based on input materials and prompt, then validates parameter values. If parameters are incompatible with the actual task type, the task will trigger an asynchronous error (error code: `InvalidParameter.TaskTypeMismatch`).\n\n* Explicitly specifying the task type, i.e. `omni_reference_task_type` set to `reference`, `edit`, or `extend`: The API validates the special parameter constraints for the corresponding task at submission time. If requirements are not met, the API returns an error immediately and the task is not created.\n\n**Note**\n\nWhen actually processing the task, the model will further determine the task type based on the prompt. If the actual determined task type differs from the specified one, an asynchronous error will still be triggered (error code: `InvalidParameter.TaskTypeMismatch`). It is recommended to follow the prompt writing guidelines for each task type to reduce the probability of errors.\n\n**Valid values:**\n\n* `auto`: The model automatically determines the task type based on input materials and prompt.\n* `reference`: Reference video generation task, i.e. generating a new video based on reference images, reference videos, or reference audio. When set to `reference`, `ratio` or `duration` have no special restrictions.\n* `edit`: Video editing task, i.e. editing the video or audio of the original video. When set to `edit`, `content` must contain at least one `reference_video`, and the video duration must be 4–30 seconds; `ratio` must be `adaptive`; `duration` must be `-1`.\n* `extend`: Video extension task, i.e. extending the original video forward or backward. When set to `extend`, `content` must contain at least one `reference_video`; `ratio` must be `adaptive`.\n\n**Model support**:\n\n* `Seedance 2.5`"
           }
         }
       },
@@ -589,7 +458,7 @@
           },
           "text": {
             "type": "string",
-            "description": "Describe the video you want. Seedance 2.6 series and Seedance 2.5 support 11 languages including Chinese, English, Spanish, Indonesian, Portuguese, Japanese, Malay, Thai, Arabic, Vietnamese and Korean. Seedance 2.0 series supports the first six. Seedance 1.0 supports Chinese and English.\n\nKeep prompts focused. We recommend up to 500 Chinese characters or 1,000 English words."
+            "description": "Text prompt input to the model, describing the expected video content.\n\nNotes:\n* Prompt language support: All models support Chinese and English prompts; Seedance 2.5 series additionally supports Spanish, Indonesian, Portuguese, Japanese, Malay, Thai, Arabic, Vietnamese, and Korean; Seedance 2.0 series additionally supports Spanish, Indonesian, Portuguese, and Japanese.\n* Prompt length recommendations: Chinese prompts should not exceed 500 characters, English prompts should not exceed 1000 words. Excessively long prompts may cause information dispersion, and the model may ignore details and only focus on key points, resulting in missing elements in the video."
           }
         },
         "description": "Prompt information input to the model."
@@ -618,7 +487,7 @@
             "properties": {
               "url": {
                 "type": "string",
-                "description": "Image URL, Base64-encoded image, or asset ID.\n\n* Image URL: Provide the public URL of the image.\n* Base64 encoding: Convert local files to a Base64-encoded string and submit it to the model. Format: data:image/<image_format>;base64,<Base64_encoding>. Note that <image_format> must be lowercase, e.g., data:image/png;base64,{base64_image}.\n* Asset ID: The ID of preset assets and virtual avatars for video generation. Format: asset://<ASSET_ID>. Can be obtained from the Assets & Virtual Avatars library.\n\nSingle image requirements:\n* Formats: jpeg, png, webp, bmp, tiff, gif. Seedance 2.6 series, Seedance 2.5 and Seedance 2.0 series additionally support heic and heif.\n* Aspect ratio (width/height): (0.4, 2.5)\n* Dimensions (px): (300, 6000)\n* Size: Single image under 30 MB. Request body size does not exceed 64 MB. Do not use Base64 encoding for large files.\n* Image count:\n   * Image-to-Video (First Frame): 1 image\n   * Image-to-Video (First & Last Frame): 2 images\n   * Reference images per request (maximum) — 30 for Seedance 2.6 and 2.5, 10 for Seedance 2.6 Flash and 9 for Seedance 2.0 series."
+                "description": "Image URL, Base64-encoded image, or asset ID.\n\n* Image URL: Provide the public URL of the image.\n* Base64 encoding: Convert local files to a Base64-encoded string and submit it to the model. Format: data:image/<image_format>;base64,<Base64_encoding>. Note that <image_format> must be lowercase, e.g., data:image/png;base64,{base64_image}.\n* Asset ID: The ID of preset assets and virtual avatars for video generation. Format: asset://<ASSET_ID>. Can be obtained from the Assets & Virtual Avatars library.\n\nSingle image requirements:\n* Formats: jpeg, png, webp, bmp, tiff, gif. Seedance 2.5 series, Seedance 2.0 series, and Seedance 1.5 pro additionally support heic and heif.\n* Aspect ratio (width/height): (0.4, 2.5)\n* Dimensions (px): (300, 6000)\n* Size: Single image under 30 MB. Request body size does not exceed 64 MB. Do not use Base64 encoding for large files.\n* Image count:\n   * Image-to-Video (First Frame): 1 image\n   * Image-to-Video (First & Last Frame): 2 images\n   * Seedance 2.5 series Multimodal Reference-to-Video: 1-30 images\n   * Seedance 2.0 series Multimodal Reference-to-Video: 1-9 images"
               }
             }
           },
@@ -629,7 +498,7 @@
               "last_frame",
               "reference_image"
             ],
-            "description": "Use one image input mode per request.\n\n* First frame only — supply one image with `first_frame` or omit its role.\n* First and last frames — set `first_frame` and `last_frame` on the two images. All listed models except Seedance 1.0 Pro Fast support this mode. The images may be identical. If their ratios differ, the model crops the last frame to match the first.\n* Reference images — assign `reference_image` to each image. You can combine these with reference video and audio. Describe frame placement in the prompt or use explicit frame roles in a separate request for precise control.\n\nFor Seedance 2.6 series and Seedance 2.5, use `ratio=adaptive` with first-frame or first-and-last-frame input."
+            "description": "The position or purpose of the image. Conditionally required.\n\nNote:\n* Image-to-Video (First Frame), Image-to-Video (First & Last Frame), and Multimodal Reference-to-Video (including reference images, videos, and audio) are 3 mutually exclusive scenarios and cannot be mixed.\n* Multimodal Reference-to-Video: You can specify reference images as first/last frames through prompts to indirectly achieve \"First & Last Frame + Multimodal Reference\" effects. If you need strict consistency between the first/last frames and specified images, prioritize using Image-to-Video (First & Last Frame) with role set to first_frame/last_frame.\n\nImage-to-Video (First Frame):\n* Supported models: All models\n* Field role value: Requires 1 image_url object, with role set to first_frame or left empty.\n\nImage-to-Video (First & Last Frame):\n* Supported models: Seedance 2.5 series, Seedance 2.0 series, Seedance 1.5 pro, Seedance 1.0 pro\n* Field role value: Requires 2 image_url objects, and the role field is required.\n\n   * The role for the first frame image is: first_frame\n\n   * The role for the last frame image is: last_frame\n\nNote: The first and last frame images can be the same. If the aspect ratios of the first and last frame images differ, the first frame image takes priority, and the last frame image will be automatically cropped to fit.\n\nImage-to-Video (Reference Image):\n* Supported models: Seedance 2.5 series (1-30 images), Seedance 2.0 series (1-9 images)\n* Field role value: Required. The role for each reference image is: reference_image"
           }
         },
         "description": "Image information input to the model."
@@ -658,7 +527,7 @@
             "properties": {
               "url": {
                 "type": "string",
-                "description": "Video URL or Asset ID.\n\n* Video URL: Enter the public URL of the video.\n* Asset ID: ID for preset assets and virtual avatar videos used in video generation, format: asset://<ASSET_ID>. Can be obtained from the Assets & Virtual Avatars Library.\n\nSingle video requirements:\n* Video format: mp4, mov. Supported codecs are listed below.\n* Resolution: 480p, 720p, 1080p, 4k\n* Seedance 2.6 and 2.5 accept up to 10 videos. Seedance 2.6 Flash accepts up to 5. Each video must be 2–30 seconds long, with a combined limit of 30 seconds. The video selected for editing must be 4–30 seconds long. Each frame must contain 407696–8847360 pixels.\n* Seedance 2.0 series accepts up to 3 videos of 2–15 seconds each, with a combined limit of 15 seconds. Each frame must contain 407696–8295044 pixels.\n* Width and height must each be 300–6000 pixels, with an aspect ratio of 0.4–2.5.\n* Each video must be at most 200 MB and use 24–60 fps.\n\nSupported codecs:\n| Container | Common Extensions | MIME | Supported Codecs |\n|---|---|---|---|\n| MP4 | .mp4 | video/mp4 | Video: H.264/AVC, H.265/HEVC; Audio: AAC, MP3 |\n| QuickTime | .mov | video/quicktime | Video: H.264/AVC, H.265/HEVC; Audio: AAC, MP3 |"
+                "description": "Video URL or Asset ID.\n\n* Video URL: Enter the public URL of the video.\n* Asset ID: ID for preset assets and virtual avatar videos used in video generation, format: asset://<ASSET_ID>. Can be obtained from the Assets & Virtual Avatars Library.\n\nSingle video requirements:\n* Video format: mp4, mov. Supported codecs are listed below.\n* Resolution: 480p, 720p, 1080p, 4k\n* Duration:\n   * Seedance 2.5 series: Single video [2, 30] s, up to 10 reference videos, total duration must not exceed 30s.\n   * Seedance 2.0 series: Single video [2, 15] s, up to 3 reference videos, total duration must not exceed 15s.\n* Dimensions:\n   * Aspect ratio (width/height): [0.4, 2.5]\n   * Width/height (px): [300, 6000]\n   * Total pixels: [640x640=409600, 3326x2494=8295044], i.e., width x height must be within [409600, 8295044].\n* Size:\n   * Seedance 2.5 series: Single video must not exceed 200 MB.\n   * Seedance 2.0 series: Single video must not exceed 50 MB.\n* Frame rate (FPS): [24, 60]\n\nSupported codecs:\n| Container | Common Extensions | MIME | Supported Codecs |\n|---|---|---|---|\n| MP4 | .mp4 | video/mp4 | Video: H.264/AVC, H.265/HEVC; Audio: AAC, MP3 |\n| QuickTime | .mov | video/quicktime | Video: H.264/AVC, H.265/HEVC; Audio: AAC, MP3 |"
               }
             }
           },
@@ -670,7 +539,7 @@
             "description": "The position or purpose of the video. Currently only supports reference_video. Required under certain conditions."
           }
         },
-        "description": "Seedance 2.6 series, Seedance 2.5 and Seedance 2.0 series accept reference videos."
+        "description": "Video information input to the model. Only Seedance 2.5 series and Seedance 2.0 series support video input."
       },
       "AudioContent": {
         "title": "Audio Content",
@@ -685,18 +554,18 @@
             "enum": [
               "audio_url"
             ],
-            "description": "Use `audio_url` for reference audio."
+            "description": "The type of input content. This should be audio_url. Only Seedance 2.5 series and Seedance 2.0 series support audio input. Seedance 2.5 series supports audio-only input; Seedance 2.0 series does not support audio-only input and must include at least 1 reference video or image."
           },
           "audio_url": {
             "type": "object",
             "required": [
               "url"
             ],
-            "description": "Reference audio for video generation.",
+            "description": "The audio object input to the model. Only Seedance 2.5 series and Seedance 2.0 series support audio input.",
             "properties": {
               "url": {
                 "type": "string",
-                "description": "Audio URL, Audio Base64 encoding, or Asset ID.\n\n* Audio URL: Enter the public URL of the audio.\n* Base64 encoding: Convert a local file to a Base64-encoded string and submit it to the model. Format: data:audio/<audio_format>;base64,<Base64_encoding>. Note that <audio_format> must be lowercase, e.g., data:audio/wav;base64,{base64_audio}.\n* Asset ID: ID for virtual avatar audio assets used in video generation, format: asset://<ASSET_ID>. Can be obtained from the Assets & Virtual Avatars Library.\n\nSingle audio requirements:\n* Formats: wav, mp3\n* Seedance 2.6 and 2.5 accept up to 10 audio clips. Seedance 2.6 Flash accepts up to 5. Each clip must be 2–30 seconds long, with a combined audio limit of 30 seconds.\n* Seedance 2.0 series accepts up to 3 clips of 2–15 seconds each, with a combined audio limit of 15 seconds.\n* Size: Single audio must not exceed 15 MB, request body size must not exceed 64 MB. Do not use Base64 encoding for large files."
+                "description": "Audio URL, Audio Base64 encoding, or Asset ID.\n\n* Audio URL: Enter the public URL of the audio.\n* Base64 encoding: Convert a local file to a Base64-encoded string and submit it to the model. Format: data:audio/<audio_format>;base64,<Base64_encoding>. Note that <audio_format> must be lowercase, e.g., data:audio/wav;base64,{base64_audio}.\n* Asset ID: ID for virtual avatar audio assets used in video generation, format: asset://<ASSET_ID>. Can be obtained from the Assets & Virtual Avatars Library.\n\nSingle audio requirements:\n* Formats: wav, mp3\n* Duration:\n   * Seedance 2.5 series: Single audio [2, 30] s, up to 10 reference audio segments, total duration must not exceed 30s.\n   * Seedance 2.0 series: Single audio [2, 15] s, up to 3 reference audio segments, total duration must not exceed 15s.\n* Size: Single audio must not exceed 15 MB, request body size must not exceed 64 MB. Do not use Base64 encoding for large files."
               }
             }
           },
@@ -708,7 +577,7 @@
             "description": "The position or purpose of the audio. Currently only supports reference_audio. Required under certain conditions."
           }
         },
-        "description": "Seedance 2.6 series and Seedance 2.5 accept audio alone. Seedance 2.0 series requires at least one reference image or video with the audio."
+        "description": "Audio information input to the model. Only Seedance 2.5 series and Seedance 2.0 series support audio input. Seedance 2.5 series supports audio-only input; Seedance 2.0 series does not support audio-only input and must include at least 1 reference video or image."
       },
       "DraftTaskContent": {
         "title": "Draft Task Content",
@@ -734,12 +603,12 @@
             "properties": {
               "id": {
                 "type": "string",
-                "description": "Pass the ID of a successful Dreamina-Seedance-2.5 draft. Use the same model, set `resolution` to `1080p` or `4k`, and omit `draft` or set it to `false`. The model reuses the original prompt, reference media, duration, ratio, seed, audio setting and task type. Do not resubmit them."
+                "description": "Draft task ID. The platform will automatically reuse the user input from the Draft video (model, content.text, content.image_url, generate_audio, seed, ratio, duration, camera_fixed) to generate the final video. Other parameters can be specified; if not specified, the model defaults will be used.\n\nUsage is a two-step process: Step 1: Call this endpoint to generate a Draft video. Step 2: If the Draft video meets expectations, call this endpoint again with the Draft video task ID from Step 1 to generate the final video."
               }
             }
           }
         },
-        "description": "Only Dreamina-Seedance-2.5 (flagship) can generate a final video from a draft. For Seedance 2.6 and 2.6 Flash, the gateway rejects `draft_task` with `400 invalid_request`."
+        "description": "Generate the final video based on the draft task ID. Only supported by Seedance 1.5 Pro."
       },
       "Tool": {
         "type": "object",
@@ -761,7 +630,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Use this ID to query the task and obtain `content.video_url` on success. A regular task ID is valid for 7 days from `created_at`. With `draft: true`, Dreamina-Seedance-2.5 returns a draft ID valid for 14 days for tasks created on or after October 28, 2026 at 10:00 (UTC+8), or 7 days for earlier tasks."
+            "description": "Video generation task ID. Only stored for 7 days (from the `created_at` timestamp), then automatically deleted.\n\n* When draft: true, this is the Draft video task ID.\n* When draft: false, this is the normal video task ID.\n\nVideo generation is asynchronous. After obtaining the ID, use the query video generation task API to check the status. When successful, the API returns the generated video URL."
           }
         }
       }

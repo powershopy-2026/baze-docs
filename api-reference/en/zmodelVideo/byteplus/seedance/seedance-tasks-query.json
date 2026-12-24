@@ -3,7 +3,7 @@
   "info": {
     "title": "Seedance Query Video Generation Task",
     "version": "1.0.0",
-    "description": "Query a video generation task on the baze platform. The native response preserves the original task ID and media URLs from the upstream provider.\n\nStandard task IDs are valid for 7 days from `created_at`. Dreamina-Seedance-2.5 draft task IDs created on or after October 28, 2026 at 10:00 (UTC+8) are valid for 14 days. Earlier draft IDs are valid for 7 days. Video and last-frame URLs are valid for 24 hours. Save both files before the URLs expire.\n\n## Authentication\n\nUse your baze platform API key."
+    "description": "Query the status of a video generation task.\n\n> Only supports the last 7 days of task records, time range [T-7 days, T), where T is the UTC timestamp (seconds) of the request. Note: Video URLs are valid for 14 days; please download or save them promptly.\n\n## Authentication\n\nThis interface supports API Key authentication. See Authentication methods for details."
   },
   "servers": [
     {
@@ -16,7 +16,7 @@
       "get": {
         "summary": "request",
         "operationId": "querySeedanceVideoTask",
-        "description": "Query a video generation task on the baze platform. The native response preserves the original task ID and media URLs from the upstream provider.\n\nStandard task IDs are valid for 7 days from `created_at`. Dreamina-Seedance-2.5 draft task IDs created on or after October 28, 2026 at 10:00 (UTC+8) are valid for 14 days. Earlier draft IDs are valid for 7 days. Video and last-frame URLs are valid for 24 hours. Save both files before the URLs expire.",
+        "description": "Query the status of a video generation task.\n\n> Only supports the last 7 days of task records, time range [T-7 days, T), where T is the UTC timestamp (seconds) of the request. Note: Video URLs are valid for 14 days; please download or save them promptly.",
         "parameters": [
           {
             "name": "Content-Type",
@@ -34,7 +34,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Pass the video generation task ID in the URL path."
+            "description": "The ID of the video generation task you need to query.\n\n> Note: The above parameters are Query String Parameters, passed in the URL string."
           }
         ],
         "responses": {
@@ -47,7 +47,7 @@
                 },
                 "example": {
                   "id": "cgt-2026****-****",
-                  "model": "dreamina-seedance-2-6-261215",
+                  "model": "doubao-seedance-2-0-260128",
                   "status": "succeeded",
                   "content": {
                     "video_url": "https://ark-content-generation-cn-beijing.tos-cn-beijing.volces.com/xxx"
@@ -66,6 +66,7 @@
                   "service_tier": "default",
                   "execution_expires_after": 172800,
                   "generate_audio": true,
+                  "draft": false,
                   "priority": 0
                 }
               }
@@ -107,7 +108,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Original task ID returned by the upstream provider."
+            "description": "Video generation task ID."
           },
           "model": {
             "type": "string",
@@ -123,7 +124,7 @@
               "failed",
               "expired"
             ],
-            "description": "Task status and related information:\n\n* `queued`: In queue.\n* `running`: Task running.\n* `cancelled`: Task cancelled, automatically deleted after 24h (only queued tasks can be cancelled).\n* `succeeded`: Task successful.\n* `failed`: Task failed.\n* `expired`: Task timed out."
+            "description": "Task status and related information:\n\n* `queued`: In queue.\n* `running`: Task running.\n* `cancelled`: Task cancelled, automatically deleted after 24h (only queued tasks can be cancelled).\n* `succeeded`: Task successful.\n* `failed`: Task failed.\n* `expired`: Task timed out.`: Task failed.\n* `expired`: Task timed out."
           },
           "error": {
             "nullable": true,
@@ -176,7 +177,7 @@
           },
           "generate_audio": {
             "type": "boolean",
-            "description": "Seedance 2.6 series, Seedance 2.5 and Seedance 2.0 series return `true` for synchronized stereo audio and `false` for silent video."
+            "description": "Whether the generated video contains synchronized audio. Only returned for seedance 2.0 & 2.0 fast, seedance 1.5 pro.\n\n* `true`: The output video contains synchronized audio.\n* `false`: The output video has no audio."
           },
           "tools": {
             "type": "array",
@@ -195,11 +196,11 @@
           },
           "draft": {
             "type": "boolean",
-            "description": "Only Dreamina-Seedance-2.5 (flagship) supports draft mode. `true` identifies a draft video and `false` a regular video."
+            "description": "Whether the generated video is a Draft video. Only returned for seedance 1.5 pro.\n\n* `true`: The current output is a Draft video.\n* `false`: The current output is a normal video."
           },
           "draft_task_id": {
             "type": "string",
-            "description": "The source draft task ID. Only Dreamina-Seedance-2.5 (flagship) returns it when generating a final video from a draft."
+            "description": "Draft video task ID. Returned when generating the final video based on a Draft video."
           },
           "service_tier": {
             "type": "string",
@@ -237,11 +238,11 @@
         "properties": {
           "video_url": {
             "type": "string",
-            "description": "Original upstream URL for the generated `mp4` or `mov` video. Download or save the file before the URL expires in 24 hours."
+            "description": "The URL of the generated video in mp4 format. Valid for 14 days; please download or save it promptly."
           },
           "last_frame_url": {
             "type": "string",
-            "description": "Original upstream URL for the last frame, valid for 24 hours. Returned when you request `return_last_frame=true`."
+            "description": "The URL of the video's last frame image. Valid for 14 days; please download or save it promptly. Note: Returned when `\"return_last_frame\": true` is set during task creation."
           }
         }
       },
@@ -262,11 +263,11 @@
         "properties": {
           "completion_tokens": {
             "type": "integer",
-            "description": "Billable video output tokens. When a request includes video input, the Seedance 2.6 series, Seedance 2.5 and the Seedance 2.0 series apply a minimum token charge. If usage falls below that minimum, this field reports the minimum used for billing. Input tokens are always `0`, so `total_tokens = completion_tokens`."
+            "description": "The number of tokens consumed by the model for video generation, used for billing reconciliation.\n\n> seedance 2.0 series models have a minimum token usage limit. If actual token usage < minimum token usage, this field returns the minimum token usage, and billing is based on the minimum."
           },
           "total_tokens": {
             "type": "integer",
-            "description": "Total tokens for this request. Input tokens are always `0`, so `total_tokens = completion_tokens`."
+            "description": "The total number of tokens consumed for this request. Video generation models do not count input tokens (input tokens = 0), so `total_tokens` = `completion_tokens`."
           },
           "tool_usage": {
             "allOf": [
