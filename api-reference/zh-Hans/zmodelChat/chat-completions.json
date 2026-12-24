@@ -372,13 +372,6 @@
               }
             ]
           },
-          "n": {
-            "type": "integer",
-            "description": "省略时默认生成一个候选回复。部分新模型会拒绝显式传入的值，即使是 `1`。每个候选回复都计入用量。",
-            "minimum": 1,
-            "maximum": 128,
-            "nullable": true
-          },
           "presence_penalty": {
             "type": "number",
             "description": "按 token 是否已出现调整采样概率。范围为 -2 到 2，默认为 `0`。",

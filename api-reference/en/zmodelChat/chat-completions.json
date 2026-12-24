@@ -372,13 +372,6 @@
               }
             ]
           },
-          "n": {
-            "type": "integer",
-            "description": "Omit to generate one choice. Some newer models reject an explicit value, even `1`. Each choice contributes to usage.",
-            "minimum": 1,
-            "maximum": 128,
-            "nullable": true
-          },
           "presence_penalty": {
             "type": "number",
             "description": "Adjust the likelihood of reusing a token. Use a value from -2 to 2. Defaults to `0`.",
