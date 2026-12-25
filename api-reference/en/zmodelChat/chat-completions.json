@@ -1,0 +1,1273 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Chat Completions API",
+    "version": "1.0.0",
+    "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 28 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.\n\nParse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
+  },
+  "servers": [
+    {
+      "url": "https://api.powertokens.ai",
+      "description": "baze platform API base URL"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Chat Completions",
+      "description": "Chat with a model through the unified API."
+    }
+  ],
+  "paths": {
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "Chat Completions API",
+        "description": "Send a conversation to the baze platform in OpenAI Chat Completions format. Choose one of the 28 models below. Support for tools, sampling and reasoning options varies by model.\n\n- **OpenAI** `gpt-6-luna`, `gpt-6-sol`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-5.6-luna`, `gpt-5.6-sol`, `gpt-6-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`, `claude-fable-5-1`, `claude-fable-5-2`, `claude-haiku-4-5`, `claude-haiku-4-5-20251001`, `claude-haiku-5-5`, `claude-opus-4-6`, `claude-opus-4-7`, `claude-opus-4-8`, `claude-opus-5`, `claude-opus-5-5`, `claude-sonnet-4-6`, `claude-sonnet-5`, `claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`, `gemini-3.1-pro`, `gemini-3.8-flash`, `gemini-4-hydrogen`, `gemini-4-neon`\n\nFor `gpt-6-luna`, omit `stop`. Set `reasoning_effort` to `none` when calling functions with this model. `claude-fable-5` ignores `temperature` and `top_p` on this endpoint. The platform does not support the legacy `/v1/completions` endpoint.",
+        "operationId": "createChatCompletion",
+        "x-capability": "chat",
+        "tags": [
+          "Chat Completions"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatCompletionRequest"
+              },
+              "examples": {
+                "basic": {
+                  "summary": "Ask a question",
+                  "value": {
+                    "model": "gpt-6-sol",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "What is the capital of France? Reply with the city name."
+                      }
+                    ]
+                  }
+                },
+                "streaming": {
+                  "summary": "Stream a reply with token usage",
+                  "value": {
+                    "model": "gpt-6-luna",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "What is the capital of France? Reply with the city name."
+                      }
+                    ],
+                    "reasoning_effort": "medium",
+                    "stream": true,
+                    "stream_options": {
+                      "include_usage": true
+                    }
+                  }
+                },
+                "vision": {
+                  "summary": "Identify the color of an image",
+                  "value": {
+                    "model": "gemini-3.5-flash",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "What color is this image?"
+                          },
+                          {
+                            "type": "image_url",
+                            "image_url": {
+                              "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAAxklEQVR42u3RQREAAAjDsOlEO2ImAx65q4ImmdVlFgAAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAAWAAAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAA+VOmChIQbOSPJAAAAAElFTkSuQmCC"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "function_call": {
+                  "summary": "Request a weather lookup",
+                  "value": {
+                    "model": "claude-opus-5",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "What is the weather in Paris?"
+                      }
+                    ],
+                    "tools": [
+                      {
+                        "type": "function",
+                        "function": {
+                          "name": "get_weather",
+                          "description": "Get the current weather in a city.",
+                          "parameters": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "city"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The platform returns a complete JSON response by default. Parse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatCompletionResponse"
+                },
+                "example": {
+                  "id": "chatcmpl_example",
+                  "object": "chat.completion",
+                  "created": 1782805310,
+                  "model": "gpt-6-sol",
+                  "choices": [
+                    {
+                      "index": 0,
+                      "message": {
+                        "role": "assistant",
+                        "content": "Paris",
+                        "reasoning_content": "France’s capital is Paris.",
+                        "tool_calls": []
+                      },
+                      "finish_reason": "stop"
+                    }
+                  ],
+                  "usage": {
+                    "prompt_tokens": 16,
+                    "completion_tokens": 7,
+                    "total_tokens": 23,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 5
+                    }
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Parse each `data: <ChatCompletionChunk JSON>\\n\\n` frame. With `stream_options.include_usage` enabled, read usage from the last JSON chunk. Stop at `data: [DONE]\\n\\n`."
+                },
+                "example": "data: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Paris\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[],\"usage\":{\"prompt_tokens\":16,\"completion_tokens\":7,\"total_tokens\":23,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}\n\ndata: [DONE]\n\n"
+              }
+            }
+          },
+          "400": {
+            "description": "Check the request parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "messages is required",
+                    "type": "invalid_request_error",
+                    "param": "messages",
+                    "code": "bad_request_body"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The platform token is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid token",
+                    "type": "api_error",
+                    "param": "",
+                    "code": "access_denied"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The request exceeded the rate limit or available quota.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The platform could not process the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The model service returned an invalid response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The model service is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Send your platform token in the `Authorization: Bearer <token>` header."
+      }
+    },
+    "schemas": {
+      "ChatCompletionRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "messages"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "gpt-6-luna",
+              "gpt-6-sol",
+              "gpt-6.2-astra",
+              "gpt-6.2-sol",
+              "gpt-5.6-luna",
+              "gpt-5.6-sol",
+              "gpt-6-astra",
+              "gpt-6.1-sol",
+              "gpt-6.1-terra",
+              "claude-fable-5",
+              "claude-fable-5-1",
+              "claude-fable-5-2",
+              "claude-haiku-4-5",
+              "claude-haiku-4-5-20251001",
+              "claude-haiku-5-5",
+              "claude-opus-4-6",
+              "claude-opus-4-7",
+              "claude-opus-4-8",
+              "claude-opus-5",
+              "claude-opus-5-5",
+              "claude-sonnet-4-6",
+              "claude-sonnet-5",
+              "claude-sonnet-5-5",
+              "gemini-3.5-flash",
+              "gemini-3.1-pro",
+              "gemini-3.8-flash",
+              "gemini-4-hydrogen",
+              "gemini-4-neon"
+            ],
+            "description": "Model ID. Sampling and reasoning controls vary by model.",
+            "example": "gpt-6-sol"
+          },
+          "messages": {
+            "type": "array",
+            "description": "Send at least one message. Include prior turns in order to continue a conversation.",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "minItems": 1
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "Set to `true` for server-sent events (SSE).",
+            "default": false
+          },
+          "stream_options": {
+            "type": "object",
+            "description": "Only used when `stream` is `true`.",
+            "properties": {
+              "include_usage": {
+                "type": "boolean",
+                "description": "Set to `true` to receive total token usage in a final JSON chunk with empty `choices` before `data: [DONE]`."
+              }
+            },
+            "x-valid-when": {
+              "stream": [
+                true
+              ]
+            }
+          },
+          "max_completion_tokens": {
+            "type": "integer",
+            "description": "Limit the total number of generated tokens, including visible output and reasoning tokens.",
+            "minimum": 1,
+            "nullable": true
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Control sampling randomness from 0 to 2. Native Claude uses a range of 0 to 1. `claude-fable-5` ignores this field. Omit it for reasoning models.",
+            "minimum": 0,
+            "maximum": 2,
+            "nullable": true
+          },
+          "top_p": {
+            "type": "number",
+            "description": "Set the cumulative probability threshold from 0 to 1. Adjust either `top_p` or `temperature`. Omit both for reasoning models.",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
+          },
+          "stop": {
+            "description": "Stop at the first matching string. Supply one string or up to four strings in an array. Omit this field for `gpt-6-luna` and other models that reject stop sequences.",
+            "oneOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            ]
+          },
+          "presence_penalty": {
+            "type": "number",
+            "description": "Adjust the likelihood of reusing a token. Use a value from -2 to 2. Defaults to `0`.",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
+          },
+          "frequency_penalty": {
+            "type": "number",
+            "description": "Adjust the likelihood of a token based on its frequency. Use a value from -2 to 2. Defaults to `0`.",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Beta sampling seed. Using the same seed does not guarantee identical results.",
+            "format": "int64",
+            "nullable": true
+          },
+          "tools": {
+            "type": "array",
+            "description": "Declare functions your application can execute. Read `message.tool_calls` and return one `tool` message per call.",
+            "items": {
+              "$ref": "#/components/schemas/FunctionTool"
+            }
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "description": "Omit this field to use the model’s default reasoning effort and avoid conflicts with `temperature` or `top_p`. Available options narrow by model family. GPT-5.6 and GPT-6 models support up to `max` where enabled by the upstream provider. The platform forwards this string without per-model validation, so an unsupported level may cause the upstream provider to return an error. Claude’s OpenAI-compatible API ignores this field.",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "minimal",
+              "none"
+            ],
+            "nullable": true,
+            "x-valid-when": {
+              "model": [
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-5.6-luna",
+                "gpt-5.6-sol",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.1-terra",
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen",
+                "gemini-4-neon"
+              ]
+            },
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-5.6-luna",
+                      "gpt-5.6-sol",
+                      "gpt-6-luna",
+                      "gpt-6-sol",
+                      "gpt-6.1-terra"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max",
+                    "none"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6-astra",
+                      "gpt-6.1-sol"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-3.5-flash"
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "minimal"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-3.1-pro",
+                      "gemini-3.8-flash"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-4-hydrogen",
+                      "gemini-4-neon"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                }
+              ]
+            }
+          },
+          "prompt_cache_key": {
+            "type": "string",
+            "description": "Use a stable key to help reuse cached prompt prefixes across related requests.",
+            "nullable": true
+          }
+        }
+      },
+      "ChatMessage": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "developer",
+              "user",
+              "assistant",
+              "tool"
+            ],
+            "description": "Use `system` or `developer` for instructions, `user` for prompts, `assistant` for prior replies, and `tool` for execution results."
+          },
+          "content": {
+            "description": "Use text for instructions and tool results. For multimodal user input, supply an array of parts. An assistant message with `tool_calls` may omit the text.",
+            "oneOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ChatContentPart"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "tool_calls": {
+            "type": "array",
+            "description": "Keep the assistant’s tool calls in the conversation before appending the results.",
+            "items": {
+              "$ref": "#/components/schemas/ToolCall"
+            },
+            "x-valid-when": {
+              "role": [
+                "assistant"
+              ]
+            }
+          },
+          "tool_call_id": {
+            "type": "string",
+            "description": "Required for `tool`. Match the `id` of the corresponding tool call.",
+            "x-valid-when": {
+              "role": [
+                "tool"
+              ]
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the participant, useful for distinguishing messages with the same role."
+          },
+          "refusal": {
+            "type": "string",
+            "description": "Refusal text from a prior assistant reply.",
+            "nullable": true,
+            "x-valid-when": {
+              "role": [
+                "assistant"
+              ]
+            }
+          }
+        }
+      },
+      "ChatContentPart": {
+        "oneOf": [
+          {
+            "title": "Text",
+            "type": "object",
+            "required": [
+              "type",
+              "text"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "description": "Prompt text."
+              }
+            }
+          },
+          {
+            "title": "Image",
+            "type": "object",
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "image_url"
+                ]
+              },
+              "image_url": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public image URL or Base64 data URI.",
+                    "format": "uri"
+                  },
+                  "detail": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "low",
+                      "high",
+                      "original"
+                    ],
+                    "description": "Image detail level, when supported.",
+                    "default": "auto"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "Audio",
+            "type": "object",
+            "required": [
+              "type",
+              "input_audio"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "input_audio"
+                ]
+              },
+              "input_audio": {
+                "type": "object",
+                "required": [
+                  "data",
+                  "format"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Base64-encoded audio."
+                  },
+                  "format": {
+                    "type": "string",
+                    "description": "Audio format, such as `wav`.",
+                    "enum": [
+                      "wav",
+                      "mp3"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "File",
+            "type": "object",
+            "required": [
+              "type",
+              "file"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "file"
+                ]
+              },
+              "file": {
+                "type": "object",
+                "description": "Supply file data or an accessible file ID.",
+                "properties": {
+                  "filename": {
+                    "type": "string",
+                    "description": "File name with extension."
+                  },
+                  "file_data": {
+                    "type": "string",
+                    "description": "Base64-encoded file data."
+                  },
+                  "file_id": {
+                    "type": "string",
+                    "description": "An existing file ID, when supported."
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "description": "Use one payload per part. The listed models accept images. Audio and file support varies by model."
+      },
+      "ToolCall": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "function"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Use this ID as `tool_call_id` in your tool result."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "function": {
+            "type": "object",
+            "required": [
+              "name",
+              "arguments"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Function to call."
+              },
+              "arguments": {
+                "type": "string",
+                "description": "Arguments as a JSON string. Validate them against the function schema before execution."
+              }
+            }
+          }
+        },
+        "example": {
+          "id": "call_weather",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Paris\"}"
+          }
+        }
+      },
+      "FunctionTool": {
+        "type": "object",
+        "required": [
+          "type",
+          "function"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "function": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Function name.",
+                "maxLength": 64
+              },
+              "description": {
+                "type": "string",
+                "description": "Describe when the model should request this function."
+              },
+              "parameters": {
+                "type": "object",
+                "description": "JSON Schema for the arguments.",
+                "additionalProperties": true
+              },
+              "strict": {
+                "type": "boolean",
+                "description": "Require arguments to match the function schema. Defaults to `false`.",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "ChatCompletionResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Completion ID."
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion"
+            ]
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix timestamp in seconds.",
+            "format": "int64"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model used for this response."
+          },
+          "choices": {
+            "type": "array",
+            "description": "Read the reply from `choices[0].message`.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "Candidate index."
+                },
+                "message": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "assistant"
+                      ]
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Reply text. This may be `null` for a tool call.",
+                      "nullable": true
+                    },
+                    "reasoning_content": {
+                      "type": "string",
+                      "description": "Non-standard OpenAI compatibility field returned by some reasoning models.",
+                      "nullable": true
+                    },
+                    "tool_calls": {
+                      "type": "array",
+                      "description": "Calls for your application to execute.",
+                      "items": {
+                        "$ref": "#/components/schemas/ToolCall"
+                      }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "Refusal text, if any.",
+                      "nullable": true
+                    },
+                    "annotations": {
+                      "type": "array",
+                      "description": "Source citations in the reply, when available.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "url_citation"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "url_citation"
+                            ]
+                          },
+                          "url_citation": {
+                            "type": "object",
+                            "required": [
+                              "start_index",
+                              "end_index",
+                              "title",
+                              "url"
+                            ],
+                            "properties": {
+                              "start_index": {
+                                "type": "integer",
+                                "description": "First character of the citation."
+                              },
+                              "end_index": {
+                                "type": "integer",
+                                "description": "First character after the citation."
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "Title of the source."
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "Source URL.",
+                                "format": "uri"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "description": "Reason generation stopped. `function_call` is a deprecated value.",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
+                }
+              }
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ChatUsage"
+          }
+        }
+      },
+      "ChatCompletionChunk": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Completion ID."
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion.chunk"
+            ]
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix timestamp in seconds.",
+            "format": "int64"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model used for this response."
+          },
+          "choices": {
+            "type": "array",
+            "description": "Append deltas by index. The usage chunk has no choices.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "Candidate index."
+                },
+                "delta": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "assistant"
+                      ]
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "Reply text. This may be `null` for a tool call.",
+                      "nullable": true
+                    },
+                    "reasoning_content": {
+                      "type": "string",
+                      "description": "Non-standard OpenAI compatibility field returned by some reasoning models.",
+                      "nullable": true
+                    },
+                    "tool_calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "integer"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "function"
+                            ]
+                          },
+                          "function": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "arguments": {
+                                "type": "string",
+                                "description": "Concatenate fragments for the same call index before parsing JSON."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "Refusal text, if any.",
+                      "nullable": true
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "description": "Reason generation stopped. `function_call` is a deprecated value.",
+                  "nullable": true,
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
+                }
+              }
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ChatUsage"
+          }
+        }
+      },
+      "ChatUsage": {
+        "type": "object",
+        "description": "Token counts and any available breakdowns.",
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "description": "Input token count."
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "description": "Generated token count."
+          },
+          "total_tokens": {
+            "type": "integer",
+            "description": "Total input and generated tokens."
+          },
+          "prompt_tokens_details": {
+            "type": "object",
+            "properties": {
+              "cached_tokens": {
+                "type": "integer",
+                "description": "Input tokens served from cache."
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "Text input tokens."
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "Audio input tokens."
+              },
+              "image_tokens": {
+                "type": "integer",
+                "description": "Image input tokens."
+              },
+              "cache_write_tokens": {
+                "type": "integer",
+                "description": "Input tokens written to the cache."
+              }
+            }
+          },
+          "completion_tokens_details": {
+            "type": "object",
+            "properties": {
+              "reasoning_tokens": {
+                "type": "integer",
+                "description": "Tokens used for reasoning."
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "Text output tokens."
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "Audio output tokens."
+              },
+              "accepted_prediction_tokens": {
+                "type": "integer",
+                "description": "Predicted tokens included in the reply."
+              },
+              "rejected_prediction_tokens": {
+                "type": "integer",
+                "description": "Predicted tokens excluded from the reply."
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "OpenAI-compatible error returned by the platform API.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message",
+              "type"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation."
+              },
+              "type": {
+                "type": "string",
+                "description": "Error category."
+              },
+              "param": {
+                "type": "string",
+                "description": "Request parameter associated with the error, if any.",
+                "nullable": true
+              },
+              "code": {
+                "type": "string",
+                "description": "Error code, when available.",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "ChatTokenLogprob": {
+        "type": "object",
+        "required": [
+          "token",
+          "logprob",
+          "top_logprobs"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token text."
+          },
+          "logprob": {
+            "type": "number",
+            "description": "Log probability of this token."
+          },
+          "bytes": {
+            "type": "array",
+            "description": "UTF-8 bytes, when available.",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "array",
+            "description": "Most likely alternatives at this position.",
+            "items": {
+              "type": "object",
+              "required": [
+                "token",
+                "logprob"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "description": "Token text."
+                },
+                "logprob": {
+                  "type": "number",
+                  "description": "Log probability of this token."
+                },
+                "bytes": {
+                  "type": "array",
+                  "description": "UTF-8 bytes, when available.",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ChatChoiceLogprobs": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "Log probabilities for reply tokens.",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          },
+          "refusal": {
+            "type": "array",
+            "description": "Log probabilities for refusal tokens.",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          }
+        },
+        "nullable": true
+      }
+    }
+  }
+}

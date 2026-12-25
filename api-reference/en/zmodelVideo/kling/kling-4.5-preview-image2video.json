@@ -1,0 +1,326 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Kling 4.5 Preview Image-to-Video Task - Submit Task",
+    "version": "1.0.0",
+    "description": "Submit a Kling 4.5 Preview image-to-video task via `/kling/image-to-video`, supporting first-frame generation and first-frame plus last-frame generation. Query task status with `GET /kling/tasks`. Note: this endpoint accepts at most 2 frame images (1 first frame plus an optional last frame); middle frames are not supported."
+  },
+  "servers": [
+    {
+      "url": "https://api.powertokens.ai",
+      "description": ""
+    }
+  ],
+  "tags": [
+    {
+      "name": "Kling",
+      "description": "Kling native async task endpoints"
+    }
+  ],
+  "paths": {
+    "/kling/image-to-video": {
+      "post": {
+        "summary": "Kling 4.5 Preview Image-to-Video Task",
+        "description": "Submit a Kling 4.5 Preview image-to-video task via `/kling/image-to-video`; the model is specified by `model_name`. Supports first frame to video, and first frame plus last frame to video. Query task status with `GET /kling/tasks`. Note: this endpoint accepts at most 2 frame images (1 first frame plus an optional last frame); middle frames are not supported.",
+        "operationId": "createKling45PreviewImage2Video",
+        "x-capability": "image_to_video",
+        "tags": [
+          "Kling"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Content-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "application/json"
+            },
+            "description": "Data exchange format"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Kling45PreviewVideoRequest"
+              },
+              "examples": {
+                "first_frame": {
+                  "summary": "First frame to video",
+                  "value": {
+                    "model_name": "kling-4.5-preview",
+                    "contents": [
+                      {
+                        "type": "prompt",
+                        "text": "A girl sits on a train looking out the window with a melancholic expression, her head swaying with the train."
+                      },
+                      {
+                        "type": "first_frame",
+                        "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/kling-tob-release_note/image_25.png"
+                      }
+                    ],
+                    "settings": {
+                      "resolution": "1080p",
+                      "duration": 10
+                    },
+                    "options": {
+                      "callback_url": "",
+                      "external_task_id": "",
+                      "watermark_info": {
+                        "enabled": false
+                      }
+                    }
+                  }
+                },
+                "first_and_last_frame": {
+                  "summary": "First frame plus last frame to video",
+                  "value": {
+                    "model_name": "kling-4.5-preview",
+                    "contents": [
+                      {
+                        "type": "prompt",
+                        "text": "Start with the female model in @image_1 and keep her facial features, hairstyle, clothing, and accessories consistent. Move naturally and smoothly into the final pose and setting shown in @image_3, making the transition seamless, maintaining lighting and scene continuity, using smooth camera movement, and avoiding abrupt cuts or distorted limbs."
+                      },
+                      {
+                        "type": "first_frame",
+                        "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/kling-qa-test/file_size/person-ref-pad-2x3-2MB.jpg",
+                        "id": "image_1"
+                      },
+                      {
+                        "type": "last_frame",
+                        "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/chrome-plugin-upload/2026-10-13/1791892087071.f32f7a727b1832bf.png",
+                        "id": "image_3"
+                      }
+                    ],
+                    "settings": {
+                      "resolution": "1080p",
+                      "duration": 10
+                    },
+                    "options": {
+                      "watermark_info": {
+                        "enabled": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitResponse"
+                },
+                "examples": {
+                  "response": {
+                    "summary": "Response example",
+                    "value": {
+                      "code": 0,
+                      "message": "string",
+                      "request_id": "string",
+                      "data": {
+                        "id": "string",
+                        "status": "submitted",
+                        "create_time": 1781080778802,
+                        "update_time": 1781080794151,
+                        "external_id": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Pass `Authorization: Bearer <token>` in the request header."
+      }
+    },
+    "schemas": {
+      "Kling45PreviewVideoContent": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "first_frame",
+              "last_frame"
+            ],
+            "description": "Material type: prompt (`prompt`), first frame (`first_frame`), or last frame (`last_frame`). Middle frames are not supported."
+          },
+          "text": {
+            "type": "string",
+            "description": "Prompt text, required when `type=prompt`.\n- Up to 52,000 characters for pure English, 22,000 for pure non-English\n- Mixed input must satisfy: English characters/52000 + non-English characters/22000 ≤ 1\n- Reference images with `@id` and describe changes in the order they appear in the video",
+            "x-valid-when": {
+              "type": [
+                "prompt"
+              ]
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Frame image URL, required for frame types. Accepts an image URL or Base64 content.\n- Supported formats: .jpg / .jpeg / .png\n- Each image must be under 30 MB\n- At least 300 px in width and height, aspect ratio between 2:5 and 5:2",
+            "x-valid-when": {
+              "type": [
+                "first_frame",
+                "last_frame"
+              ]
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Material index ID used to reference the material in the prompt via `@<id>`. Must be unique within the same task."
+          }
+        }
+      },
+      "Kling45PreviewVideoSettings": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "480p",
+              "1080p"
+            ],
+            "default": "1080p",
+            "description": "Video resolution.\n- `480p`: 480P output. This value enables draft mode, which generates a low-resolution draft for quick validation; converting the draft to a 1080P final cut requires the upstream draft-to-video capability, which the platform does not expose yet.\n- `1080p`: 1080P output, the default.\n\nOutput resolution is controlled by this parameter only; mentioning a resolution in the prompt does not change the actual output settings."
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 45,
+            "default": 30,
+            "description": "Target video duration in seconds; supports integers from 3 to 45.\n- When set, this value takes precedence over any duration in the prompt\n- When omitted, the model uses an explicit duration identified in the prompt, for example \"generate a 15-second video\"\n- When omitted and no explicit duration is found in the prompt, defaults to 30 seconds\n\nThe final target duration is used for billing and is available as `usage.output_duration` in the task query response."
+          }
+        }
+      },
+      "Kling45PreviewVideoOptions": {
+        "type": "object",
+        "properties": {
+          "callback_url": {
+            "type": "string",
+            "description": "Callback URL for task results. When configured, the server notifies you whenever the task status changes."
+          },
+          "external_task_id": {
+            "type": "string",
+            "description": "Custom task ID.\n- It does not override the system-generated task ID, but can be used to query the task\n- Must be unique per user"
+          },
+          "watermark_info": {
+            "type": "object",
+            "description": "Whether to also generate a watermarked result. Configured with `enabled`; custom watermarks are not supported.",
+            "properties": {
+              "enabled": {
+                "type": "boolean",
+                "default": false,
+                "description": "`true` generates a watermarked result, `false` does not."
+              }
+            }
+          }
+        }
+      },
+      "Kling45PreviewVideoRequest": {
+        "type": "object",
+        "required": [
+          "model_name",
+          "contents"
+        ],
+        "properties": {
+          "model_name": {
+            "type": "string",
+            "enum": [
+              "kling-4.5-preview"
+            ],
+            "description": "Model name",
+            "example": "kling-4.5-preview"
+          },
+          "contents": {
+            "type": "array",
+            "description": "Reference materials, such as a prompt, a first frame image, and a last frame image. Must include a `type=prompt` item.\n- At most 2 frame images: 1 first frame plus an optional last frame\n- A first frame is required; passing only a last frame is not supported\n- When passing both first and last frames, order them as first, then last\n- Reference images with `@id` in the prompt and explain their roles",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Kling45PreviewVideoContent"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Kling45PreviewVideoSettings"
+          },
+          "options": {
+            "$ref": "#/components/schemas/Kling45PreviewVideoOptions"
+          }
+        }
+      },
+      "SubmitResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "Error code; see the error code documentation."
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message."
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Request ID generated by the system for tracking and troubleshooting."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "System-generated task ID."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "submitted",
+                  "processing",
+                  "succeeded",
+                  "failed"
+                ],
+                "description": "Task status: submitted, processing, succeeded, or failed."
+              },
+              "create_time": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Task creation time as a Unix timestamp in milliseconds."
+              },
+              "update_time": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Task update time as a Unix timestamp in milliseconds."
+              },
+              "external_id": {
+                "type": "string",
+                "description": "Custom task ID of this task, if any."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

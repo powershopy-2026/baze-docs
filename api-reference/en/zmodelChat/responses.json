@@ -3,7 +3,7 @@
   "info": {
     "title": "Responses API",
     "version": "1.0.0",
-    "description": "Call models through an OpenAI Responses API-compatible format. The public unified API is `/v1/responses`; it supports plain text input, message arrays, multi-turn context, streaming output, reasoning controls, and the tool capabilities currently exposed by each upstream provider. This page documents the platform API view and does not represent the full upstream capability set. Fields not listed here are not promised as public platform API capabilities.",
+    "description": "Use the unified `/v1/responses` endpoint on the baze platform for text, images and multi-turn conversations. Choose a model that supports your input type, reasoning settings and tools. The platform does not support `/v1/responses/compact`.",
     "license": {
       "name": "Project License",
       "url": "https://github.com/QuantumNous/new-api/blob/main/LICENSE"
@@ -25,7 +25,7 @@
     "/v1/responses": {
       "post": {
         "summary": "Create response",
-        "description": "Create a model response through a Responses API-compatible format. `input` can be a string or a message array. For multi-turn context, pass the previous response `previous_response_id`, or pass messages, reasoning items, or tool call items from the previous `output` back into `input`.\n\nPublic fields: `model`, `input`, `instructions`, `previous_response_id`, `conversation`, `stream`, `store`, `tools`, `tool_choice`, `temperature`, `top_p`, `enable_thinking`, `reasoning`, and `ocr_options`. Whether a field takes effect depends on the model and upstream provider capabilities.",
+        "description": "Use the unified `/v1/responses` endpoint on the baze platform for text, images and multi-turn conversations. Choose a model that supports your input type, reasoning settings and tools. The platform does not support `/v1/responses/compact`.\n\nPass a string or a message array in `input`. To continue a conversation, set `previous_response_id` to the previous response’s `id`, or include messages, reasoning items and tool calls from its `output` in the next `input`.\n\nWith `stream` enabled, process SSE events in `sequence_number` order. Handle all three terminal events, `response.completed`, `response.incomplete` and `response.failed`.",
         "operationId": "createResponse",
         "tags": [
           "Responses"
@@ -41,7 +41,7 @@
                 "enable"
               ]
             },
-            "description": "Optional upstream session cache switch. It only takes effect when the current model and upstream provider support it."
+            "description": "Optional session cache header. Send `enable` only for models and scenarios that support session caching."
           }
         ],
         "requestBody": {
@@ -120,6 +120,18 @@
                       }
                     ]
                   }
+                },
+                "reasoning": {
+                  "summary": "Request a reasoning summary",
+                  "value": {
+                    "model": "gpt-6-sol",
+                    "input": "Three teams each ship 12 orders per hour. How many orders do they ship in five hours?",
+                    "reasoning": {
+                      "effort": "medium",
+                      "summary": "auto"
+                    },
+                    "max_output_tokens": 1024
+                  }
                 }
               }
             }
@@ -142,7 +154,7 @@
             }
           },
           "400": {
-            "description": "The request parameters are invalid, or the upstream provider rejected the request.",
+            "description": "The request parameters are invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -221,7 +233,7 @@
             }
           },
           "502": {
-            "description": "The upstream provider returned an abnormal response.",
+            "description": "The model service returned an invalid response.",
             "content": {
               "application/json": {
                 "schema": {
@@ -231,7 +243,7 @@
             }
           },
           "503": {
-            "description": "The upstream provider is temporarily unavailable, or the current model has no available provider channel.",
+            "description": "The model service is temporarily unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -290,9 +302,14 @@
               "deepseek-v4-flash-0731",
               "deepseek-v4-1-flash-260910",
               "seed-2-0-pro-260328",
-              "dola-seed-2-1-turbo-260628"
+              "dola-seed-2-1-turbo-260628",
+              "gpt-6-luna",
+              "gpt-6-sol",
+              "gpt-6.2-astra",
+              "gpt-6.2-sol",
+              "gemini-3.5-flash"
             ],
-            "description": "Model name. Use a model that is publicly exposed by the platform API and supports the Responses API. Whether a model supports tools, OCR, or thinking mode depends on the current provider channel.",
+            "description": "Model ID. Support for image input, OCR, tools and reasoning varies by model.",
             "example": "qwen3.6-plus"
           },
           "input": {
@@ -336,7 +353,7 @@
           },
           "tools": {
             "type": "array",
-            "description": "Array of tools the model can call while generating the response. You can mix built-in tools and custom `function` tools. Whether a tool takes effect depends on model and upstream provider support.",
+            "description": "Provide custom `function` tools and any built-in tools supported by the selected model.",
             "items": {
               "$ref": "#/components/schemas/Tool"
             }
@@ -384,9 +401,115 @@
             "type": "object",
             "description": "Custom OCR task parameters. Use only with models that support OCR. The custom task result is returned through `ocr_result` in the response content.",
             "additionalProperties": true
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "description": "Limit the total generated tokens, including reasoning tokens.",
+            "minimum": 1
+          },
+          "text": {
+            "type": "object",
+            "description": "Configure text and structured output through `text.format`.",
+            "properties": {
+              "format": {
+                "type": "object",
+                "description": "Choose plain text, a JSON object or a schema-constrained JSON result.",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "json_object",
+                      "json_schema"
+                    ],
+                    "description": "For schema-based output, use `json_schema` and supply `name` and `schema` in this object."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Schema name.",
+                    "x-valid-when": {
+                      "type": [
+                        "json_schema"
+                      ]
+                    }
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "JSON Schema for the generated result.",
+                    "x-valid-when": {
+                      "type": [
+                        "json_schema"
+                      ]
+                    }
+                  },
+                  "strict": {
+                    "type": "boolean",
+                    "description": "Request strict adherence to the schema when supported.",
+                    "x-valid-when": {
+                      "type": [
+                        "json_schema"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "parallel_tool_calls": {
+            "type": "boolean",
+            "description": "Allow multiple tool calls in one turn when supported."
+          },
+          "truncation": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "disabled"
+            ],
+            "description": "Choose `auto` to allow automatic truncation when the context is too long, or `disabled` to reject oversized input."
+          },
+          "stream_options": {
+            "type": "object",
+            "description": "Applies only when `stream` is `true`. The platform drops `include_obfuscation` by default.",
+            "properties": {
+              "include_usage": {
+                "type": "boolean",
+                "description": "Request token usage in the stream when the model supports it."
+              }
+            },
+            "x-valid-when": {
+              "stream": [
+                true
+              ]
+            }
+          },
+          "max_tool_calls": {
+            "type": "integer",
+            "description": "Maximum number of built-in tool calls across this response.",
+            "minimum": 1
+          },
+          "include": {
+            "type": "array",
+            "description": "Extra output fields to return. Supported field paths depend on the model and tool.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Key-value pairs for tracking the response in your application.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "user": {
+            "type": "string",
+            "description": "An opaque identifier for your end user."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": true
       },
       "ResponseInputItem": {
         "title": "Message array item",
@@ -527,6 +650,15 @@
           "image_url": {
             "type": "string",
             "description": "Public image URL."
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "low",
+              "high"
+            ],
+            "description": "Image detail level for models with vision support."
           }
         },
         "additionalProperties": false
@@ -782,6 +914,10 @@
               "high"
             ],
             "description": "Thinking effort level. `none` disables thinking; `medium` balances speed and depth; `high` focuses on complex problems."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Request a reasoning summary on supported models. For example, use `auto` to let the model select the level of detail."
           }
         },
         "additionalProperties": false
@@ -1365,7 +1501,7 @@
       },
       "ResponseStreamEvent": {
         "type": "object",
-        "description": "A single SSE JSON event in streaming output. Clients should process events by `sequence_number` until `response.completed` is received.",
+        "description": "With `stream` enabled, process SSE events in `sequence_number` order. Handle all three terminal events, `response.completed`, `response.incomplete` and `response.failed`.",
         "required": [
           "type",
           "sequence_number"
@@ -1390,13 +1526,17 @@
               "response.code_interpreter_call.in_progress",
               "response.code_interpreter_call.interpreting",
               "response.code_interpreter_call.completed",
+              "response.function_call_arguments.delta",
+              "response.function_call_arguments.done",
               "response.mcp_call_arguments.delta",
               "response.mcp_call_arguments.done",
               "response.mcp_call.completed",
               "response.file_search_call.in_progress",
               "response.file_search_call.searching",
               "response.file_search_call.completed",
-              "response.completed"
+              "response.completed",
+              "response.incomplete",
+              "response.failed"
             ],
             "description": "Event type. `web_extractor`, `web_search_image`, and `image_search` tool calls are delivered through the generic `response.output_item.added` and `response.output_item.done` events."
           },
@@ -1415,7 +1555,7 @@
           },
           "delta": {
             "type": "string",
-            "description": "Delta text or MCP argument fragment."
+            "description": "Text delta or fragment of function or MCP call arguments."
           },
           "text": {
             "type": "string",
@@ -1423,7 +1563,7 @@
           },
           "arguments": {
             "type": "string",
-            "description": "Complete MCP call arguments."
+            "description": "Complete function or MCP call arguments as a JSON string."
           },
           "item_id": {
             "type": "string",

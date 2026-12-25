@@ -1,0 +1,1273 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "对话补全接口",
+    "version": "1.0.0",
+    "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 28 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。\n\n逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
+  },
+  "servers": [
+    {
+      "url": "https://api.powertokens.ai",
+      "description": "baze平台接口地址"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Chat Completions",
+      "description": "通过统一接口调用对话模型。"
+    }
+  ],
+  "paths": {
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "对话补全接口",
+        "description": "通过 baze平台的统一接口，以 OpenAI Chat Completions 格式发送对话。从以下 28 个模型中选择一个。各模型支持的工具、采样和推理选项有所不同。\n\n- **OpenAI** `gpt-6-luna`、`gpt-6-sol`、`gpt-6.2-astra`、`gpt-6.2-sol`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-6-astra`、`gpt-6.1-sol`、`gpt-6.1-terra`\n- **Anthropic** `claude-fable-5`、`claude-fable-5-1`、`claude-fable-5-2`、`claude-haiku-4-5`、`claude-haiku-4-5-20251001`、`claude-haiku-5-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-opus-5`、`claude-opus-5-5`、`claude-sonnet-4-6`、`claude-sonnet-5`、`claude-sonnet-5-5`\n- **Google** `gemini-3.5-flash`、`gemini-3.1-pro`、`gemini-3.8-flash`、`gemini-4-hydrogen`、`gemini-4-neon`\n\n使用 `gpt-6-luna` 时，请省略 `stop`。用该模型调用函数时，请把 `reasoning_effort` 设为 `none`。在本接口中，`claude-fable-5` 会忽略 `temperature` 和 `top_p`。平台不支持旧版 `/v1/completions` 接口。",
+        "operationId": "createChatCompletion",
+        "x-capability": "chat",
+        "tags": [
+          "Chat Completions"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatCompletionRequest"
+              },
+              "examples": {
+                "basic": {
+                  "summary": "基础对话",
+                  "value": {
+                    "model": "gpt-6-sol",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "法国的首都是哪里？只回复城市名。"
+                      }
+                    ]
+                  }
+                },
+                "streaming": {
+                  "summary": "流式回复并返回用量",
+                  "value": {
+                    "model": "gpt-6-luna",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "法国的首都是哪里？只回复城市名。"
+                      }
+                    ],
+                    "reasoning_effort": "medium",
+                    "stream": true,
+                    "stream_options": {
+                      "include_usage": true
+                    }
+                  }
+                },
+                "vision": {
+                  "summary": "识别图片颜色",
+                  "value": {
+                    "model": "gemini-3.5-flash",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "这张图片是什么颜色？"
+                          },
+                          {
+                            "type": "image_url",
+                            "image_url": {
+                              "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAAxklEQVR42u3RQREAAAjDsOlEO2ImAx65q4ImmdVlFgAAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAEAIAAABACAAAAQAAACAEAAAAgAAAAWAAAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAA+VOmChIQbOSPJAAAAAElFTkSuQmCC"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "function_call": {
+                  "summary": "请求调用天气查询函数",
+                  "value": {
+                    "model": "claude-opus-5",
+                    "messages": [
+                      {
+                        "role": "user",
+                        "content": "巴黎天气怎么样？"
+                      }
+                    ],
+                    "tools": [
+                      {
+                        "type": "function",
+                        "function": {
+                          "name": "get_weather",
+                          "description": "查询城市当前的天气。",
+                          "parameters": {
+                            "type": "object",
+                            "properties": {
+                              "city": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "city"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "平台默认返回完整 JSON。逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatCompletionResponse"
+                },
+                "example": {
+                  "id": "chatcmpl_example",
+                  "object": "chat.completion",
+                  "created": 1782805310,
+                  "model": "gpt-6-sol",
+                  "choices": [
+                    {
+                      "index": 0,
+                      "message": {
+                        "role": "assistant",
+                        "content": "巴黎",
+                        "reasoning_content": "法国的首都是巴黎。",
+                        "tool_calls": []
+                      },
+                      "finish_reason": "stop"
+                    }
+                  ],
+                  "usage": {
+                    "prompt_tokens": 16,
+                    "completion_tokens": 7,
+                    "total_tokens": 23,
+                    "prompt_tokens_details": {
+                      "cached_tokens": 0
+                    },
+                    "completion_tokens_details": {
+                      "reasoning_tokens": 5
+                    }
+                  }
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "逐帧解析 `data: <ChatCompletionChunk JSON>\\n\\n`。开启 `stream_options.include_usage` 后，从最后一个 JSON 分片读取用量。收到 `data: [DONE]\\n\\n` 时结束。"
+                },
+                "example": "data: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"巴黎\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: {\"id\":\"chatcmpl_stream\",\"object\":\"chat.completion.chunk\",\"created\":1782805310,\"model\":\"gpt-6-luna\",\"choices\":[],\"usage\":{\"prompt_tokens\":16,\"completion_tokens\":7,\"total_tokens\":23,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}\n\ndata: [DONE]\n\n"
+              }
+            }
+          },
+          "400": {
+            "description": "请检查请求参数。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "messages is required",
+                    "type": "invalid_request_error",
+                    "param": "messages",
+                    "code": "bad_request_body"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "缺少平台令牌或令牌无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid token",
+                    "type": "api_error",
+                    "param": "",
+                    "code": "access_denied"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求超过速率限制或可用额度。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "平台处理请求时出错。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "模型服务返回了无效响应。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "模型服务暂时不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "在请求头中使用 `Authorization: Bearer <token>` 传入平台令牌。"
+      }
+    },
+    "schemas": {
+      "ChatCompletionRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "messages"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "gpt-6-luna",
+              "gpt-6-sol",
+              "gpt-6.2-astra",
+              "gpt-6.2-sol",
+              "gpt-5.6-luna",
+              "gpt-5.6-sol",
+              "gpt-6-astra",
+              "gpt-6.1-sol",
+              "gpt-6.1-terra",
+              "claude-fable-5",
+              "claude-fable-5-1",
+              "claude-fable-5-2",
+              "claude-haiku-4-5",
+              "claude-haiku-4-5-20251001",
+              "claude-haiku-5-5",
+              "claude-opus-4-6",
+              "claude-opus-4-7",
+              "claude-opus-4-8",
+              "claude-opus-5",
+              "claude-opus-5-5",
+              "claude-sonnet-4-6",
+              "claude-sonnet-5",
+              "claude-sonnet-5-5",
+              "gemini-3.5-flash",
+              "gemini-3.1-pro",
+              "gemini-3.8-flash",
+              "gemini-4-hydrogen",
+              "gemini-4-neon"
+            ],
+            "description": "模型 ID。可用采样和推理参数因模型而异。",
+            "example": "gpt-6-sol"
+          },
+          "messages": {
+            "type": "array",
+            "description": "至少传入一条消息。多轮对话时请按顺序包含历史消息。",
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "minItems": 1
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "设为 `true` 时，平台以 SSE 流式返回结果。",
+            "default": false
+          },
+          "stream_options": {
+            "type": "object",
+            "description": "仅在 `stream` 为 `true` 时生效。",
+            "properties": {
+              "include_usage": {
+                "type": "boolean",
+                "description": "设为 `true` 后，在 `data: [DONE]` 前的最后一个 JSON 分片中读取总用量。该分片的 `choices` 为空数组。"
+              }
+            },
+            "x-valid-when": {
+              "stream": [
+                true
+              ]
+            }
+          },
+          "max_completion_tokens": {
+            "type": "integer",
+            "description": "限制生成的 token 总数，包括可见输出和推理 token。",
+            "minimum": 1,
+            "nullable": true
+          },
+          "temperature": {
+            "type": "number",
+            "description": "设置采样随机性，范围为 0 到 2。Claude 原生接口的范围为 0 到 1。`claude-fable-5` 会忽略此字段。使用推理模型时建议省略。",
+            "minimum": 0,
+            "maximum": 2,
+            "nullable": true
+          },
+          "top_p": {
+            "type": "number",
+            "description": "设置核采样的累积概率阈值，范围为 0 到 1。`top_p` 和 `temperature` 建议只调整一项。使用推理模型时建议都省略。",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
+          },
+          "stop": {
+            "description": "匹配到任一字符串时停止生成。可传一个字符串，或传包含 1 到 4 个字符串的数组。使用 `gpt-6-luna` 等不支持停止序列的模型时请省略。",
+            "oneOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "maxItems": 4
+              }
+            ]
+          },
+          "presence_penalty": {
+            "type": "number",
+            "description": "按 token 是否已出现调整采样概率。范围为 -2 到 2，默认为 `0`。",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
+          },
+          "frequency_penalty": {
+            "type": "number",
+            "description": "按 token 的出现次数调整采样概率。范围为 -2 到 2，默认为 `0`。",
+            "minimum": -2,
+            "maximum": 2,
+            "nullable": true
+          },
+          "seed": {
+            "type": "integer",
+            "description": "采样种子（测试版）。使用相同的种子也无法保证结果完全一致。",
+            "format": "int64",
+            "nullable": true
+          },
+          "tools": {
+            "type": "array",
+            "description": "声明应用可执行的函数。读取 `message.tool_calls` 后，为每次调用返回一条 `tool` 消息。",
+            "items": {
+              "$ref": "#/components/schemas/FunctionTool"
+            }
+          },
+          "reasoning_effort": {
+            "type": "string",
+            "description": "省略此字段可使用模型默认的推理强度，并避免与 `temperature` 或 `top_p` 冲突。推荐档位按模型家族收窄。GPT-5.6 与 GPT-6 系列在上游渠道开放时最高支持 `max` 档位。平台按字符串转发，不逐模型校验档位，传入不支持的档位可能导致上游渠道报错。Claude 的 OpenAI 兼容接口会忽略此字段。",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "minimal",
+              "none"
+            ],
+            "nullable": true,
+            "x-valid-when": {
+              "model": [
+                "gpt-6-luna",
+                "gpt-6-sol",
+                "gpt-6.2-astra",
+                "gpt-6.2-sol",
+                "gpt-5.6-luna",
+                "gpt-5.6-sol",
+                "gpt-6-astra",
+                "gpt-6.1-sol",
+                "gpt-6.1-terra",
+                "gemini-3.5-flash",
+                "gemini-3.1-pro",
+                "gemini-3.8-flash",
+                "gemini-4-hydrogen",
+                "gemini-4-neon"
+              ]
+            },
+            "x-linkage": {
+              "rules": [
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-5.6-luna",
+                      "gpt-5.6-sol",
+                      "gpt-6-luna",
+                      "gpt-6-sol",
+                      "gpt-6.1-terra"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max",
+                    "none"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gpt-6.2-astra",
+                      "gpt-6.2-sol",
+                      "gpt-6-astra",
+                      "gpt-6.1-sol"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh",
+                    "max"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "eq",
+                    "value": "gemini-3.5-flash"
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "minimal"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-3.1-pro",
+                      "gemini-3.8-flash"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "when": {
+                    "field": "model",
+                    "operator": "in",
+                    "value": [
+                      "gemini-4-hydrogen",
+                      "gemini-4-neon"
+                    ]
+                  },
+                  "set_options": [
+                    "low",
+                    "medium",
+                    "high",
+                    "xhigh"
+                  ]
+                }
+              ]
+            }
+          },
+          "prompt_cache_key": {
+            "type": "string",
+            "description": "为相关请求设置稳定的缓存键，以便复用相同的提示词前缀。",
+            "nullable": true
+          }
+        }
+      },
+      "ChatMessage": {
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "system",
+              "developer",
+              "user",
+              "assistant",
+              "tool"
+            ],
+            "description": "用 `system` 或 `developer` 传入指令，用 `user` 提问，用 `assistant` 回传历史回复，用 `tool` 提交工具结果。"
+          },
+          "content": {
+            "description": "指令和工具结果使用文本。多模态用户消息使用内容片段数组。带 `tool_calls` 的助手消息可以省略文本。",
+            "oneOf": [
+              {
+                "type": "string",
+                "nullable": true
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ChatContentPart"
+                },
+                "minItems": 1
+              }
+            ]
+          },
+          "tool_calls": {
+            "type": "array",
+            "description": "请先保留助手发出的工具调用，再追加执行结果。",
+            "items": {
+              "$ref": "#/components/schemas/ToolCall"
+            },
+            "x-valid-when": {
+              "role": [
+                "assistant"
+              ]
+            }
+          },
+          "tool_call_id": {
+            "type": "string",
+            "description": "`tool` 消息必填。使用对应工具调用的 `id`。",
+            "x-valid-when": {
+              "role": [
+                "tool"
+              ]
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "参与者名称，用于区分角色相同的不同参与者。"
+          },
+          "refusal": {
+            "type": "string",
+            "description": "先前助手回复中的拒答文本。",
+            "nullable": true,
+            "x-valid-when": {
+              "role": [
+                "assistant"
+              ]
+            }
+          }
+        }
+      },
+      "ChatContentPart": {
+        "oneOf": [
+          {
+            "title": "文本",
+            "type": "object",
+            "required": [
+              "type",
+              "text"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "description": "提示文本。"
+              }
+            }
+          },
+          {
+            "title": "图片",
+            "type": "object",
+            "required": [
+              "type",
+              "image_url"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "image_url"
+                ]
+              },
+              "image_url": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "图片公网 URL 或 Base64 数据 URI。",
+                    "format": "uri"
+                  },
+                  "detail": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "low",
+                      "high",
+                      "original"
+                    ],
+                    "description": "模型支持时可设置识图精度。",
+                    "default": "auto"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "音频",
+            "type": "object",
+            "required": [
+              "type",
+              "input_audio"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "input_audio"
+                ]
+              },
+              "input_audio": {
+                "type": "object",
+                "required": [
+                  "data",
+                  "format"
+                ],
+                "properties": {
+                  "data": {
+                    "type": "string",
+                    "description": "Base64 编码的音频。"
+                  },
+                  "format": {
+                    "type": "string",
+                    "description": "音频格式，如 `wav`。",
+                    "enum": [
+                      "wav",
+                      "mp3"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "title": "文件",
+            "type": "object",
+            "required": [
+              "type",
+              "file"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "file"
+                ]
+              },
+              "file": {
+                "type": "object",
+                "description": "传入文件内容或模型可访问的文件 ID。",
+                "properties": {
+                  "filename": {
+                    "type": "string",
+                    "description": "带扩展名的文件名。"
+                  },
+                  "file_data": {
+                    "type": "string",
+                    "description": "Base64 编码的文件内容。"
+                  },
+                  "file_id": {
+                    "type": "string",
+                    "description": "模型支持时可使用已有文件 ID。"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "description": "每个片段只传一种内容。所列模型均支持图片，音频和文件支持情况因模型而异。"
+      },
+      "ToolCall": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "function"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "在工具结果的 `tool_call_id` 中填写此 ID。"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "function": {
+            "type": "object",
+            "required": [
+              "name",
+              "arguments"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "要调用的函数。"
+              },
+              "arguments": {
+                "type": "string",
+                "description": "以 JSON 字符串提供的参数。执行前请按函数的参数结构校验。"
+              }
+            }
+          }
+        },
+        "example": {
+          "id": "call_weather",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"巴黎\"}"
+          }
+        }
+      },
+      "FunctionTool": {
+        "type": "object",
+        "required": [
+          "type",
+          "function"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "function": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "函数名。",
+                "maxLength": 64
+              },
+              "description": {
+                "type": "string",
+                "description": "说明模型应在何时请求调用该函数。"
+              },
+              "parameters": {
+                "type": "object",
+                "description": "描述函数参数的 JSON Schema。",
+                "additionalProperties": true
+              },
+              "strict": {
+                "type": "boolean",
+                "description": "要求参数严格符合函数的 Schema。默认为 `false`。",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "ChatCompletionResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "补全结果 ID。"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion"
+            ]
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix 时间戳，单位为秒。",
+            "format": "int64"
+          },
+          "model": {
+            "type": "string",
+            "description": "本次响应使用的模型。"
+          },
+          "choices": {
+            "type": "array",
+            "description": "从 `choices[0].message` 读取回复。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "候选序号。"
+                },
+                "message": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "assistant"
+                      ]
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "回复文本。调用工具时可能为 `null`。",
+                      "nullable": true
+                    },
+                    "reasoning_content": {
+                      "type": "string",
+                      "description": "非 OpenAI 标准字段，仅部分推理模型返回。",
+                      "nullable": true
+                    },
+                    "tool_calls": {
+                      "type": "array",
+                      "description": "应用需要执行的工具调用。",
+                      "items": {
+                        "$ref": "#/components/schemas/ToolCall"
+                      }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "模型拒答时返回的文本。",
+                      "nullable": true
+                    },
+                    "annotations": {
+                      "type": "array",
+                      "description": "回复引用的来源（如有）。",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "url_citation"
+                        ],
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "url_citation"
+                            ]
+                          },
+                          "url_citation": {
+                            "type": "object",
+                            "required": [
+                              "start_index",
+                              "end_index",
+                              "title",
+                              "url"
+                            ],
+                            "properties": {
+                              "start_index": {
+                                "type": "integer",
+                                "description": "引用起始字符的位置。"
+                              },
+                              "end_index": {
+                                "type": "integer",
+                                "description": "引用结束后的第一个字符位置。"
+                              },
+                              "title": {
+                                "type": "string",
+                                "description": "来源标题。"
+                              },
+                              "url": {
+                                "type": "string",
+                                "description": "来源地址。",
+                                "format": "uri"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "description": "生成停止的原因。`function_call` 为已废弃的取值。",
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
+                }
+              }
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ChatUsage"
+          }
+        }
+      },
+      "ChatCompletionChunk": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "补全结果 ID。"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "chat.completion.chunk"
+            ]
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix 时间戳，单位为秒。",
+            "format": "int64"
+          },
+          "model": {
+            "type": "string",
+            "description": "本次响应使用的模型。"
+          },
+          "choices": {
+            "type": "array",
+            "description": "按序号拼接增量内容。用量分片的 `choices` 为空数组。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "候选序号。"
+                },
+                "delta": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "assistant"
+                      ]
+                    },
+                    "content": {
+                      "type": "string",
+                      "description": "回复文本。调用工具时可能为 `null`。",
+                      "nullable": true
+                    },
+                    "reasoning_content": {
+                      "type": "string",
+                      "description": "非 OpenAI 标准字段，仅部分推理模型返回。",
+                      "nullable": true
+                    },
+                    "tool_calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "index": {
+                            "type": "integer"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "function"
+                            ]
+                          },
+                          "function": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "arguments": {
+                                "type": "string",
+                                "description": "按同一调用序号拼接参数片段，再解析 JSON。"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "refusal": {
+                      "type": "string",
+                      "description": "模型拒答时返回的文本。",
+                      "nullable": true
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": "string",
+                  "description": "生成停止的原因。`function_call` 为已废弃的取值。",
+                  "nullable": true,
+                  "enum": [
+                    "stop",
+                    "length",
+                    "tool_calls",
+                    "content_filter",
+                    "function_call"
+                  ]
+                },
+                "logprobs": {
+                  "$ref": "#/components/schemas/ChatChoiceLogprobs"
+                }
+              }
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ChatUsage"
+          }
+        }
+      },
+      "ChatUsage": {
+        "type": "object",
+        "description": "token 用量及可用的分类明细。",
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "description": "输入 token 数。"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "description": "生成的 token 数。"
+          },
+          "total_tokens": {
+            "type": "integer",
+            "description": "输入和生成的 token 总数。"
+          },
+          "prompt_tokens_details": {
+            "type": "object",
+            "properties": {
+              "cached_tokens": {
+                "type": "integer",
+                "description": "命中缓存的输入 token 数。"
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "文本输入 token 数。"
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "音频输入 token 数。"
+              },
+              "image_tokens": {
+                "type": "integer",
+                "description": "图片输入 token 数。"
+              },
+              "cache_write_tokens": {
+                "type": "integer",
+                "description": "写入缓存的输入 token 数。"
+              }
+            }
+          },
+          "completion_tokens_details": {
+            "type": "object",
+            "properties": {
+              "reasoning_tokens": {
+                "type": "integer",
+                "description": "用于推理的 token 数。"
+              },
+              "text_tokens": {
+                "type": "integer",
+                "description": "文本输出 token 数。"
+              },
+              "audio_tokens": {
+                "type": "integer",
+                "description": "音频输出 token 数。"
+              },
+              "accepted_prediction_tokens": {
+                "type": "integer",
+                "description": "回复中采纳的预测 token 数。"
+              },
+              "rejected_prediction_tokens": {
+                "type": "integer",
+                "description": "回复中未采纳的预测 token 数。"
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "平台接口返回的 OpenAI 风格错误。",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "message",
+              "type"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "错误说明。"
+              },
+              "type": {
+                "type": "string",
+                "description": "错误类型。"
+              },
+              "param": {
+                "type": "string",
+                "description": "与错误相关的请求参数（如有）。",
+                "nullable": true
+              },
+              "code": {
+                "type": "string",
+                "description": "错误代码（如有）。",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "ChatTokenLogprob": {
+        "type": "object",
+        "required": [
+          "token",
+          "logprob",
+          "top_logprobs"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token 文本。"
+          },
+          "logprob": {
+            "type": "number",
+            "description": "该 token 的对数概率。"
+          },
+          "bytes": {
+            "type": "array",
+            "description": "可用时返回 UTF-8 字节。",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "nullable": true
+          },
+          "top_logprobs": {
+            "type": "array",
+            "description": "该位置概率最高的候选 token。",
+            "items": {
+              "type": "object",
+              "required": [
+                "token",
+                "logprob"
+              ],
+              "properties": {
+                "token": {
+                  "type": "string",
+                  "description": "Token 文本。"
+                },
+                "logprob": {
+                  "type": "number",
+                  "description": "该 token 的对数概率。"
+                },
+                "bytes": {
+                  "type": "array",
+                  "description": "可用时返回 UTF-8 字节。",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ChatChoiceLogprobs": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "description": "回复文本各 token 的对数概率。",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          },
+          "refusal": {
+            "type": "array",
+            "description": "拒答文本各 token 的对数概率。",
+            "items": {
+              "$ref": "#/components/schemas/ChatTokenLogprob"
+            },
+            "nullable": true
+          }
+        },
+        "nullable": true
+      }
+    }
+  }
+}

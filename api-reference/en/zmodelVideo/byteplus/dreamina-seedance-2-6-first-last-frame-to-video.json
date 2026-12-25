@@ -1,0 +1,256 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Seedance 2.6 First and Last Frame to Video",
+    "version": "1.0.0",
+    "description": "Dreamina Seedance 2.6 first-last-frame-to-video capability. Generates videos by providing start and end frame images. Supports generating videos with or without audio, with durations up to 30 seconds.",
+    "license": {
+      "name": "Project License",
+      "url": "https://github.com/QuantumNous/new-api/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.powertokens.ai",
+      "description": "Baze API server endpoint"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Seedance Video",
+      "description": "Seedance series video generation capability"
+    }
+  ],
+  "paths": {
+    "/v1/videos": {
+      "post": {
+        "summary": "Seedance 2.6 First and Last Frame to Video",
+        "description": "For the `dreamina-seedance-2-6-261215` model. After submitting, query status via `GET /v1/videos/{task_id}`. Seedance 2.6 does not support `draft` or `draft_task`.",
+        "operationId": "seedance26FirstLastFrameToVideo",
+        "x-capability": "start&end_frame_to_video",
+        "tags": [
+          "Seedance Video"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstLastFrameToVideoRequest"
+              },
+              "examples": {
+                "first_last_frame": {
+                  "summary": "Basic first and last frame to video",
+                  "value": {
+                    "model": "dreamina-seedance-2-6-261215",
+                    "media": [
+                      {
+                        "type": "text",
+                        "text": "The girl in the picture says \"Cheese\" to the camera, with a 360-degree orbiting camera movement"
+                      },
+                      {
+                        "type": "first_frame",
+                        "url": "https://example.com/first-frame.jpg"
+                      },
+                      {
+                        "type": "last_frame",
+                        "url": "https://example.com/last-frame.jpg"
+                      }
+                    ],
+                    "seconds": "5",
+                    "size": "720p",
+                    "ratio": "adaptive",
+                    "generate_audio": true,
+                    "watermark": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Submission successful, returns video task object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoTaskResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters."
+          },
+          "401": {
+            "description": "Authentication failed."
+          },
+          "429": {
+            "description": "Request rate limit exceeded."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Pass `Authorization: Bearer <token>` in the request header."
+      }
+    },
+    "schemas": {
+      "FirstLastFrameToVideoRequest": {
+        "type": "object",
+        "required": [
+          "model",
+          "media"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "dreamina-seedance-2-6-261215"
+            ],
+            "description": "The ID of the model you need to call (Model ID)"
+          },
+          "media": {
+            "type": "array",
+            "minItems": 3,
+            "description": "Multimodal input array. Must include one each of `text`, `first_frame`, and `last_frame` types.",
+            "items": {
+              "$ref": "#/components/schemas/VideoMediaInput"
+            }
+          },
+          "seconds": {
+            "type": "string",
+            "description": "Video duration, integer only, in seconds.\n\n* Seedance 2.6: [4, 30] s, or set to -1\n\n**Note**\n\nSeedance 2.6 supports two configuration methods:\n* Specify exact duration: Any integer within the valid range.\n* Smart mode: Set to -1 to let the model choose the appropriate video length (in whole seconds) within the valid range. The actual generated video duration can be obtained from the duration field returned by the query video generation task API. Note that video duration is related to billing, so set it carefully.",
+            "default": "5",
+            "example": "5",
+            "enum": [
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "20",
+              "21",
+              "22",
+              "23",
+              "24",
+              "25",
+              "26",
+              "27",
+              "28",
+              "29",
+              "30",
+              "-1"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "720p",
+              "1080p",
+              "4k"
+            ],
+            "description": "Seedance 2.6 supports `720p` (default), `1080p` and `4k`. At `1080p` and `4k`, output uses 10-bit H.265/HEVC.",
+            "default": "720p",
+            "example": "720p"
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "adaptive"
+            ],
+            "description": "Only `adaptive` is supported. The output keeps the aspect ratio of the first frame.\n\n| Resolution | Ratio | Seedance 2.6 (width × height) |\n| --- | --- | --- |\n| 720p | 16:9 | 1280×720 |\n| 720p | 4:3 | 1112×834 |\n| 720p | 1:1 | 960×960 |\n| 720p | 3:4 | 834×1112 |\n| 720p | 9:16 | 720×1280 |\n| 720p | 21:9 | 1470×630 |\n| 1080p | 16:9 | 1920×1080 |\n| 1080p | 4:3 | 1664×1248 |\n| 1080p | 1:1 | 1440×1440 |\n| 1080p | 3:4 | 1248×1664 |\n| 1080p | 9:16 | 1080×1920 |\n| 1080p | 21:9 | 2206×946 |\n| 4k | 16:9 | 3840×2160 |\n| 4k | 4:3 | 3326×2494 |\n| 4k | 1:1 | 2880×2880 |\n| 4k | 3:4 | 2494×3326 |\n| 4k | 9:16 | 2160×3840 |\n| 4k | 21:9 | 4398×1886 |",
+            "default": "adaptive"
+          },
+          "output_format": {
+            "type": "string",
+            "enum": [
+              "mp4",
+              "mov"
+            ],
+            "description": "Output video format.\n\n* mp4: Universal format with the best compatibility, using standard color precision. Can be played directly on web pages, mobile devices, various players, and distribution platforms.\n* mov: Professional high color precision format, better preserving color and brightness consistency. Suitable for professional post-processing such as color grading, compositing, and synthesis. Recommended for video editing and video extension scenarios.\n\n**mov format playback compatibility**\n\nmov format uses professional encoding (H.264 video encoding + yuv444p chroma subsampling + PCM audio encoding), which may not be compatible with some players. The following are common players that support mov format playback:\n\n| Player | macOS | Windows |\n|---|---|---|\n| IINA | ✓ | ✕ |\n| VLC | ✓ | ✓ |\n| mpv | ✓ | ✓ |\n| ffplay | ✓ | ✓ |\n\n**Model support:** Seedance 2.6",
+            "default": "mp4"
+          },
+          "watermark": {
+            "type": "boolean",
+            "description": "Whether the generated video contains a watermark.\n\n* false: The generated video does not contain a watermark.\n* true: The generated video displays an \"AI Generated\" watermark in the bottom-right corner.",
+            "default": false
+          },
+          "generate_audio": {
+            "type": "boolean",
+            "description": "Controls whether the generated video contains synchronized audio.\n\n* true: The model outputs video with synchronized audio. The model automatically generates matching voice, sound effects, and background music based on the text prompt and visual content. It is recommended to place dialogue in double quotes for better audio generation. For example: The man stops the woman and says, \"Remember, never point your finger at the moon.\"\n* false: The model outputs video without audio.\n\nNote: Generated audio videos are stereo, regardless of the input audio channel count.",
+            "default": true
+          },
+          "return_last_frame": {
+            "type": "boolean",
+            "description": "true: Return the last frame image of the generated video. When set to true, you can obtain the last frame image through the query video generation task API. The last frame image is in PNG format with the same pixel dimensions as the generated video, without watermarks.\n\nUse this parameter to generate multiple consecutive videos: use the last frame of one video as the first frame of the next video task to quickly generate a sequence of consecutive videos.\n\nfalse: Do not return the last frame image of the generated video.",
+            "default": false
+          },
+          "safety_identifier": {
+            "type": "string",
+            "description": "Unique identifier of end users, used to help the platform detect users in your application who may violate the ModelArk usage policy. This identifier is an English string, which must be fixed and unique for a single user, and the length cannot exceed 64 characters. It is recommended to pass in a string generated by hashing the username, user ID or email address to avoid leaking user privacy information."
+          }
+        }
+      },
+      "VideoMediaInput": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "first_frame",
+              "last_frame"
+            ],
+            "description": "Media type. `text` requires the `text` field; other types require the `url` field."
+          },
+          "url": {
+            "type": "string",
+            "description": "Media URL. Not required when `type=text`; required for other types."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text content. Required when `type=text`; not required for other types."
+          }
+        }
+      },
+      "VideoTaskResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Video generation is asynchronous. Use the task ID with `GET /v1/videos/{task_id}` to check the status and retrieve the video URL on success. The ID is valid for 7 days from `created_at`. Seedance 2.6 does not support `draft` or `draft_task`."
+          }
+        }
+      }
+    }
+  }
+}

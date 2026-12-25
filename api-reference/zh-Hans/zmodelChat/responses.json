@@ -3,7 +3,7 @@
   "info": {
     "title": "Responses API",
     "version": "1.0.0",
-    "description": "通过 OpenAI Responses API 兼容格式调用千问模型。公开统一接口为 `/v1/responses`，可使用纯文本输入、消息数组、多轮上下文、流式输出、推理强度控制和当前渠道公开的工具能力。该页面是阿里千问渠道的接口视图，不代表完整上游能力集；未列出的 OpenAI Responses API 字段不会作为平台接口公开能力承诺。",
+    "description": "使用 baze平台的 `/v1/responses` 统一接口处理文本、图片和多轮对话。你可以根据识图、推理和工具调用需求选择模型。平台不支持 `/v1/responses/compact`。",
     "license": {
       "name": "Project License",
       "url": "https://github.com/QuantumNous/new-api/blob/main/LICENSE"
@@ -12,7 +12,7 @@
   "servers": [
     {
       "url": "https://api.powertokens.ai",
-      "description": "Baze API 服务地址"
+      "description": "baze平台接口地址"
     }
   ],
   "tags": [
@@ -25,7 +25,7 @@
     "/v1/responses": {
       "post": {
         "summary": "创建响应",
-        "description": "使用 Responses API 兼容格式创建模型响应。`input` 可传入字符串或消息数组；需要多轮上下文时可传入上一轮响应的 `previous_response_id`，也可把上一轮 `output` 中的消息、推理或工具调用项放回 `input`。\n\n公开字段：`model`、`input`、`instructions`、`previous_response_id`、`conversation`、`stream`、`store`、`tools`、`tool_choice`、`temperature`、`top_p`、`enable_thinking`、`reasoning`、`ocr_options`。字段是否生效取决于模型和上游渠道能力。",
+        "description": "使用 baze平台的 `/v1/responses` 统一接口处理文本、图片和多轮对话。你可以根据识图、推理和工具调用需求选择模型。平台不支持 `/v1/responses/compact`。\n\n在 `input` 中传入字符串或消息数组。继续对话时，可将上次响应的 `id` 填入 `previous_response_id`，也可将上次 `output` 中的消息、推理项和工具调用项放入本轮 `input`。\n\n开启 `stream` 后，按 `sequence_number` 顺序处理 SSE 事件。收到 `response.completed`、`response.incomplete` 或 `response.failed` 时结束读取。",
         "operationId": "createResponse",
         "tags": [
           "Responses"
@@ -41,7 +41,7 @@
                 "enable"
               ]
             },
-            "description": "可选的上游会话缓存开关。仅在当前模型和上游渠道支持时生效。"
+            "description": "可选的会话缓存请求头。仅在支持会话缓存的特定模型和场景下传入 `enable`。"
           }
         ],
         "requestBody": {
@@ -120,6 +120,18 @@
                       }
                     ]
                   }
+                },
+                "reasoning": {
+                  "summary": "请求推理摘要",
+                  "value": {
+                    "model": "gpt-6-sol",
+                    "input": "三个团队每小时各发出 12 单，五小时共发出多少单？",
+                    "reasoning": {
+                      "effort": "medium",
+                      "summary": "auto"
+                    },
+                    "max_output_tokens": 1024
+                  }
                 }
               }
             }
@@ -142,7 +154,7 @@
             }
           },
           "400": {
-            "description": "请求参数不合法，或上游渠道拒绝请求。",
+            "description": "请求参数无效。",
             "content": {
               "application/json": {
                 "schema": {
@@ -221,7 +233,7 @@
             }
           },
           "502": {
-            "description": "上游渠道返回异常响应。",
+            "description": "模型服务返回了无效响应。",
             "content": {
               "application/json": {
                 "schema": {
@@ -231,7 +243,7 @@
             }
           },
           "503": {
-            "description": "上游渠道暂不可用，或当前模型暂无可用渠道。",
+            "description": "模型服务暂时不可用。",
             "content": {
               "application/json": {
                 "schema": {
@@ -290,9 +302,14 @@
               "deepseek-v4-flash-0731",
               "deepseek-v4-1-flash-260910",
               "seed-2-0-pro-260328",
-              "dola-seed-2-1-turbo-260628"
+              "dola-seed-2-1-turbo-260628",
+              "gpt-6-luna",
+              "gpt-6-sol",
+              "gpt-6.2-astra",
+              "gpt-6.2-sol",
+              "gemini-3.5-flash"
             ],
-            "description": "模型名称。请使用平台接口已公开且支持 Responses API 的模型；具体模型是否支持工具、OCR 或思考模式，取决于当前渠道能力。",
+            "description": "模型 ID。识图、OCR、工具调用和推理能力因模型而异。",
             "example": "qwen3.6-plus"
           },
           "input": {
@@ -336,7 +353,7 @@
           },
           "tools": {
             "type": "array",
-            "description": "模型生成响应时可调用的工具数组。可混合使用内置工具和自定义 `function` 工具。工具是否生效取决于模型和上游渠道支持情况。",
+            "description": "可同时提供自定义 `function` 工具和所选模型支持的内置工具。",
             "items": {
               "$ref": "#/components/schemas/Tool"
             }
@@ -384,9 +401,115 @@
             "type": "object",
             "description": "OCR 定制任务参数，仅适用于支持 OCR 的模型。定制任务结果会通过响应内容中的 `ocr_result` 返回。",
             "additionalProperties": true
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "description": "生成的 token 总数上限，包含推理 token。",
+            "minimum": 1
+          },
+          "text": {
+            "type": "object",
+            "description": "使用 `text.format` 配置文本和结构化输出。",
+            "properties": {
+              "format": {
+                "type": "object",
+                "description": "选择纯文本、JSON 对象或遵循指定结构的 JSON 结果。",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "json_object",
+                      "json_schema"
+                    ],
+                    "description": "如需按结构输出，设为 `json_schema`，并在同一对象中传入 `name` 和 `schema`。"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "结构名称。",
+                    "x-valid-when": {
+                      "type": [
+                        "json_schema"
+                      ]
+                    }
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "描述生成结果的 JSON Schema。",
+                    "x-valid-when": {
+                      "type": [
+                        "json_schema"
+                      ]
+                    }
+                  },
+                  "strict": {
+                    "type": "boolean",
+                    "description": "模型支持时可要求严格遵循结构。",
+                    "x-valid-when": {
+                      "type": [
+                        "json_schema"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "parallel_tool_calls": {
+            "type": "boolean",
+            "description": "模型支持时，允许在一轮中并行调用多个工具。"
+          },
+          "truncation": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "disabled"
+            ],
+            "description": "上下文过长时，`auto` 允许自动截断，`disabled` 拒绝超长输入。"
+          },
+          "stream_options": {
+            "type": "object",
+            "description": "仅在 `stream` 为 `true` 时生效。平台默认移除 `include_obfuscation`。",
+            "properties": {
+              "include_usage": {
+                "type": "boolean",
+                "description": "模型支持时可请求在流中返回 token 用量。"
+              }
+            },
+            "x-valid-when": {
+              "stream": [
+                true
+              ]
+            }
+          },
+          "max_tool_calls": {
+            "type": "integer",
+            "description": "本次响应中内置工具的调用总次数上限。",
+            "minimum": 1
+          },
+          "include": {
+            "type": "array",
+            "description": "指定额外返回的输出字段。可用字段路径取决于模型和工具。",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "用于在应用中追踪响应的键值对。",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "user": {
+            "type": "string",
+            "description": "用于区分终端用户的匿名标识。"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": true
       },
       "ResponseInputItem": {
         "title": "消息数组项",
@@ -527,6 +650,15 @@
           "image_url": {
             "type": "string",
             "description": "图片公网 URL。"
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "low",
+              "high"
+            ],
+            "description": "识图模型处理图片时使用的精度。"
           }
         },
         "additionalProperties": false
@@ -782,6 +914,10 @@
               "high"
             ],
             "description": "思考强度档位。`none` 表示关闭思考；`medium` 平衡速度与深度；`high` 侧重复杂问题。"
+          },
+          "summary": {
+            "type": "string",
+            "description": "请求模型返回推理摘要。例如，设为 `auto` 时，由支持该选项的模型决定摘要详略。"
           }
         },
         "additionalProperties": false
@@ -1365,7 +1501,7 @@
       },
       "ResponseStreamEvent": {
         "type": "object",
-        "description": "流式输出中的单个 SSE JSON 事件。客户端应按 `sequence_number` 顺序处理事件，直到收到 `response.completed`。",
+        "description": "开启 `stream` 后，按 `sequence_number` 顺序处理 SSE 事件。收到 `response.completed`、`response.incomplete` 或 `response.failed` 时结束读取。",
         "required": [
           "type",
           "sequence_number"
@@ -1390,13 +1526,17 @@
               "response.code_interpreter_call.in_progress",
               "response.code_interpreter_call.interpreting",
               "response.code_interpreter_call.completed",
+              "response.function_call_arguments.delta",
+              "response.function_call_arguments.done",
               "response.mcp_call_arguments.delta",
               "response.mcp_call_arguments.done",
               "response.mcp_call.completed",
               "response.file_search_call.in_progress",
               "response.file_search_call.searching",
               "response.file_search_call.completed",
-              "response.completed"
+              "response.completed",
+              "response.incomplete",
+              "response.failed"
             ],
             "description": "事件类型。`web_extractor`、`web_search_image` 和 `image_search` 工具调用通过通用的 `response.output_item.added` 和 `response.output_item.done` 事件传递。"
           },
@@ -1415,7 +1555,7 @@
           },
           "delta": {
             "type": "string",
-            "description": "增量文本或 MCP 参数片段。"
+            "description": "增量文本、函数调用参数片段或 MCP 调用参数片段。"
           },
           "text": {
             "type": "string",
@@ -1423,7 +1563,7 @@
           },
           "arguments": {
             "type": "string",
-            "description": "完整 MCP 调用参数。"
+            "description": "完整的函数或 MCP 调用参数，格式为 JSON 字符串。"
           },
           "item_id": {
             "type": "string",
