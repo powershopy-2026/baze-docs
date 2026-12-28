@@ -273,6 +273,14 @@
                       "en/zmodelVideo/byteplus/dreamina-seedance-2-5-image-to-video",
                       "en/zmodelVideo/byteplus/dreamina-seedance-2-5-first-last-frame-to-video",
                       "en/zmodelVideo/byteplus/dreamina-seedance-2-5-multimodal-reference-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-text-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-image-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-first-last-frame-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-multimodal-reference-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-text-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-image-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-first-last-frame-to-video",
+                      "en/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-multimodal-reference-to-video",
                       {
                         "group": "BytePlus Native Passthrough",
                         "pages": [
@@ -1327,6 +1335,62 @@
             ]
           },
           {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-text-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-text-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-image-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-image-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-first-last-frame-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-first-last-frame-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-multimodal-reference-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-multimodal-reference-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-text-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-text-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-image-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-image-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-first-last-frame-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-first-last-frame-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-multimodal-reference-to-video",
+            "hidden": true,
+            "pages": [
+              "en/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-multimodal-reference-to-video"
+            ]
+          },
+          {
             "tab": "standalone:zmodelVideo/byteplus/list-video-generation-tasks",
             "hidden": true,
             "pages": [
@@ -2053,6 +2117,14 @@
                       "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-5-image-to-video",
                       "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-5-first-last-frame-to-video",
                       "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-5-multimodal-reference-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-text-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-image-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-first-last-frame-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-multimodal-reference-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-text-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-image-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-first-last-frame-to-video",
+                      "zh-Hans/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-multimodal-reference-to-video",
                       {
                         "group": "原生透传",
                         "pages": [
@@ -3076,6 +3148,62 @@
             "hidden": true,
             "pages": [
               "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-5-text-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-text-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-text-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-image-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-image-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-first-last-frame-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-first-last-frame-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-multimodal-reference-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-multimodal-reference-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-text-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-text-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-image-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-image-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-first-last-frame-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-first-last-frame-to-video"
+            ]
+          },
+          {
+            "tab": "standalone:zmodelVideo/byteplus/dreamina-seedance-2-6-flash-multimodal-reference-to-video",
+            "hidden": true,
+            "pages": [
+              "zh-Hans/standalone/zmodelVideo/byteplus/dreamina-seedance-2-6-flash-multimodal-reference-to-video"
             ]
           },
           {
