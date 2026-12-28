@@ -177,7 +177,7 @@
           },
           "generate_audio": {
             "type": "boolean",
-            "description": "Whether the generated video contains synchronized audio. Only returned for seedance 2.0 & 2.0 fast, seedance 1.5 pro.\n\n* `true`: The output video contains synchronized audio.\n* `false`: The output video has no audio."
+            "description": "Whether the generated video contains synchronized audio. Only returned for Seedance 2.6 series, Seedance 2.5 series, seedance 2.0 & 2.0 fast, seedance 1.5 pro.\n\n* `true`: The output video contains synchronized audio.\n* `false`: The output video has no audio."
           },
           "tools": {
             "type": "array",
@@ -263,7 +263,7 @@
         "properties": {
           "completion_tokens": {
             "type": "integer",
-            "description": "The number of tokens consumed by the model for video generation, used for billing reconciliation.\n\n> seedance 2.0 series models have a minimum token usage limit. If actual token usage < minimum token usage, this field returns the minimum token usage, and billing is based on the minimum."
+            "description": "The number of tokens consumed by the model for video generation, used for billing reconciliation.\n\n> Seedance 2.6 series, Seedance 2.5 series, and seedance 2.0 series models have a minimum token usage limit. If actual token usage < minimum token usage, this field returns the minimum token usage, and billing is based on the minimum."
           },
           "total_tokens": {
             "type": "integer",

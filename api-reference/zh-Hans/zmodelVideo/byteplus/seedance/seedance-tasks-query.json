@@ -177,7 +177,7 @@
           },
           "generate_audio": {
             "type": "boolean",
-            "description": "生成的视频是否包含与画面同步的声音。仅 seedance 2.0 & 2.0 fast、seedance 1.5 pro 会返回该参数。\n\n* `true`：模型输出的视频包含同步音频。\n* `false`：模型输出的视频为无声视频。"
+            "description": "生成的视频是否包含与画面同步的声音。仅 Seedance 2.6 系列、Seedance 2.5 系列、seedance 2.0 & 2.0 fast、seedance 1.5 pro 会返回该参数。\n\n* `true`：模型输出的视频包含同步音频。\n* `false`：模型输出的视频为无声视频。"
           },
           "tools": {
             "type": "array",
@@ -263,7 +263,7 @@
         "properties": {
           "completion_tokens": {
             "type": "integer",
-            "description": "模型生成视频消耗的 token 数量，可作为计费对账依据。\n\n> seedance 2.0 系列模型存在最低 token 用量限制，如果实际 token 用量 ＜ 最低 token 用量，本字段会返回最低 token 用量，平台按最低 token 用量计费。"
+            "description": "模型生成视频消耗的 token 数量，可作为计费对账依据。\n\n> Seedance 2.6 系列、Seedance 2.5 系列、seedance 2.0 系列模型存在最低 token 用量限制，如果实际 token 用量 ＜ 最低 token 用量，本字段会返回最低 token 用量，平台按最低 token 用量计费。"
           },
           "total_tokens": {
             "type": "integer",
