@@ -199,7 +199,17 @@
             "type": "string",
             "default": "auto",
             "example": "16:9",
-            "description": "Output aspect ratio, default `auto`.\n\n- Cannot be set when `size` is `WIDTHxHEIGHT` (not even as `auto`); otherwise 400 is returned\n- Must be `X:Y` when `size` is omitted or `auto` and `disable_prompt_enhanced` is `true`; omitting it or passing `auto` returns 400\n\nValues:\n\n- `auto`: decided by prompt enhancement based on the content\n- `X:Y`: X and Y are integers from 1 to 300 and the ratio is between 1:3 and 3:1 (bounds inclusive), e.g. `16:9`, `3:4`, `21:9`, `3:1`"
+            "description": "Output aspect ratio, default `auto`.\n\n- Cannot be set when `size` is `WIDTHxHEIGHT` (not even as `auto`); otherwise 400 is returned\n- Must be `X:Y` when `size` is omitted or `auto` and `disable_prompt_enhanced` is `true`; omitting it or passing `auto` returns 400\n\nValues:\n\n- `auto`: decided by prompt enhancement based on the content\n- `X:Y`: X and Y are integers from 1 to 300 and the ratio is between 1:3 and 3:1 (bounds inclusive), e.g. `16:9`, `3:4`, `21:9`, `3:1`",
+            "x-enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9"
+            ]
           },
           "area": {
             "type": "string",

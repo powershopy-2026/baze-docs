@@ -199,7 +199,17 @@
             "type": "string",
             "default": "auto",
             "example": "16:9",
-            "description": "输出宽高比，默认 `auto`。\n\n- `size` 为 `宽x高` 时不能传入（传 `auto` 也不行），否则返回 400\n- `size` 不传或为 `auto`、且 `disable_prompt_enhanced` 为 `true` 时必须传 `X:Y`，不传或传 `auto` 返回 400\n\n取值：\n\n- `auto`：由 Prompt 增强根据内容决定\n- `X:Y`：X、Y 为 1 ~ 300 的整数，宽高比在 1:3 ~ 3:1 之间（含边界），如 `16:9`、`3:4`、`21:9`、`3:1`"
+            "description": "输出宽高比，默认 `auto`。\n\n- `size` 为 `宽x高` 时不能传入（传 `auto` 也不行），否则返回 400\n- `size` 不传或为 `auto`、且 `disable_prompt_enhanced` 为 `true` 时必须传 `X:Y`，不传或传 `auto` 返回 400\n\n取值：\n\n- `auto`：由 Prompt 增强根据内容决定\n- `X:Y`：X、Y 为 1 ~ 300 的整数，宽高比在 1:3 ~ 3:1 之间（含边界），如 `16:9`、`3:4`、`21:9`、`3:1`",
+            "x-enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9"
+            ]
           },
           "area": {
             "type": "string",

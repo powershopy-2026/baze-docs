@@ -210,7 +210,17 @@
             "type": "string",
             "default": "auto",
             "example": "16:9",
-            "description": "Output aspect ratio, default `auto`. Can only be set when `size` is omitted or `auto`; setting it while `size` is `WIDTHxHEIGHT` returns 400.\n\n- `auto`: decided by prompt enhancement based on the reference images and content\n- `X:Y`: X and Y are integers from 1 to 300 and the ratio is between 1:3 and 3:1 (bounds inclusive), e.g. `16:9`, `3:4`, `21:9`, `3:1`"
+            "description": "Output aspect ratio, default `auto`. Can only be set when `size` is omitted or `auto`; setting it while `size` is `WIDTHxHEIGHT` returns 400.\n\n- `auto`: decided by prompt enhancement based on the reference images and content\n- `X:Y`: X and Y are integers from 1 to 300 and the ratio is between 1:3 and 3:1 (bounds inclusive), e.g. `16:9`, `3:4`, `21:9`, `3:1`",
+            "x-enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9"
+            ]
           },
           "area": {
             "type": "string",
@@ -693,7 +703,17 @@
             "type": "string",
             "default": "auto",
             "example": "16:9",
-            "description": "Output aspect ratio, default `auto`. Can only be set when `size` is omitted or `auto`; setting it while `size` is `WIDTHxHEIGHT` returns 400.\n\n- `auto`: decided by prompt enhancement based on the reference images and content\n- `X:Y`: X and Y are integers from 1 to 300 and the ratio is between 1:3 and 3:1 (bounds inclusive), e.g. `16:9`, `3:4`, `21:9`, `3:1`"
+            "description": "Output aspect ratio, default `auto`. Can only be set when `size` is omitted or `auto`; setting it while `size` is `WIDTHxHEIGHT` returns 400.\n\n- `auto`: decided by prompt enhancement based on the reference images and content\n- `X:Y`: X and Y are integers from 1 to 300 and the ratio is between 1:3 and 3:1 (bounds inclusive), e.g. `16:9`, `3:4`, `21:9`, `3:1`",
+            "x-enum": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "21:9"
+            ]
           },
           "area": {
             "type": "string",
