@@ -121,6 +121,12 @@
                           "en/zmodelImage/minimax/image-generation/text-to-image",
                           "en/zmodelImage/minimax/image-generation/image-to-image"
                         ]
+                      },
+                      {
+                        "group": "MiniMax-H3-Image",
+                        "pages": [
+                          "en/zmodelImage/minimax/minimax-h3-image/text-to-image"
+                        ]
                       }
                     ]
                   },
@@ -1964,6 +1970,12 @@
                         "pages": [
                           "zh-Hans/zmodelImage/minimax/minimax/text-to-image",
                           "zh-Hans/zmodelImage/minimax/minimax/image-to-image"
+                        ]
+                      },
+                      {
+                        "group": "MiniMax-H3-Image",
+                        "pages": [
+                          "zh-Hans/zmodelImage/minimax/minimax-h3-image/text-to-image"
                         ]
                       }
                     ]
