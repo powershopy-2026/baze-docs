@@ -46,7 +46,7 @@
         },
         "responses": {
           "200": {
-            "description": "Returns `application/json` when `stream` is `false` (default). When `stream` is `true`, returns `text/event-stream` (SSE); the `data` of each event is JSON, defined under the `text/event-stream` response. See [Streaming Events](https://platform.minimax.io/docs/api-reference/image-generation-h3-streaming) for event details and a full example.",
+            "description": "Returns `application/json` when `stream` is `false` (default). When `stream` is `true`, returns `text/event-stream` (SSE); the `data` of each event is JSON, defined under the `text/event-stream` response.",
             "content": {
               "application/json": {
                 "schema": {
@@ -204,7 +204,7 @@
           "size": {
             "type": "string",
             "default": "auto",
-            "description": "Output image size, default `auto`; see [Output Size](https://platform.minimax.io/docs/guides/image-generation#output-size). Use one of two forms:\n\n- `WIDTHxHEIGHT`: set the width and height directly, e.g. `2720x1536`; both are positive integers. The area (width × height) must be between 655,360 and 20,000,000 pixels and the aspect ratio between 1:3 and 3:1, bounds inclusive; otherwise 400 is returned, and the size is never scaled or rounded. In this form, do not set `aspect_ratio` or `area` (not even to `auto`); otherwise 400 is returned\n- `auto` or omitted: width and height are determined by `aspect_ratio` (default `auto`) and `area` (default `4K`); either can be set on its own"
+            "description": "Output image size, default `auto`. Use one of two forms:\n\n- `WIDTHxHEIGHT`: set the width and height directly, e.g. `2720x1536`; both are positive integers. The area (width × height) must be between 655,360 and 20,000,000 pixels and the aspect ratio between 1:3 and 3:1, bounds inclusive; otherwise 400 is returned, and the size is never scaled or rounded. In this form, do not set `aspect_ratio` or `area` (not even to `auto`); otherwise 400 is returned\n- `auto` or omitted: width and height are determined by `aspect_ratio` (default `auto`) and `area` (default `4K`); either can be set on its own"
           },
           "aspect_ratio": {
             "type": "string",
@@ -255,7 +255,7 @@
           "stream": {
             "type": "boolean",
             "default": false,
-            "description": "Whether to stream results, default `false`. When enabled, the response is `text/event-stream` (SSE), and only `response_format` = `url` is supported:\n\n- One event is pushed as each image finishes: `image_edit.partial_succeeded` on success, `image_edit.partial_failed` on failure. Events are pushed in completion order; use `image_index` to match images\n- `image_edit.completed` is pushed after all images finish, with `usage` and `request_id`\n- After the response headers are sent, an `error` event is pushed if all images fail or the request fails before generation is submitted\n- Errors before the response headers are sent (invalid parameters, authentication, rate limiting, insufficient balance, etc.) are returned as regular HTTP errors, the same as non-streaming calls; check the HTTP status code before parsing SSE\n\nSee [Streaming Events](https://platform.minimax.io/docs/api-reference/image-generation-h3-streaming) for event structures."
+            "description": "Whether to stream results, default `false`. When enabled, the response is `text/event-stream` (SSE), and only `response_format` = `url` is supported:\n\n- One event is pushed as each image finishes: `image_edit.partial_succeeded` on success, `image_edit.partial_failed` on failure. Events are pushed in completion order; use `image_index` to match images\n- `image_edit.completed` is pushed after all images finish, with `usage` and `request_id`\n- After the response headers are sent, an `error` event is pushed if all images fail or the request fails before generation is submitted\n- Errors before the response headers are sent (invalid parameters, authentication, rate limiting, insufficient balance, etc.) are returned as regular HTTP errors, the same as non-streaming calls; check the HTTP status code before parsing SSE"
           },
           "output_compression": {
             "type": "integer",
@@ -263,11 +263,6 @@
             "maximum": 100,
             "default": 95,
             "description": "Compression quality, range [0, 100], default 95; higher values give better quality and larger files. Only applies to `jpeg` / `webp` and is ignored for `png`; values outside the range return 400."
-          },
-          "aigc_watermark": {
-            "type": "boolean",
-            "default": false,
-            "description": "Whether to add a visible AIGC watermark to the image, default `false`. The implicit AIGC identifier (written into the image file metadata) is added for compliance and is not controlled by this parameter."
           }
         },
         "example": {
@@ -367,7 +362,7 @@
             "properties": {
               "code": {
                 "type": "string",
-                "description": "Error code for this image. Common values: `1000` generation failed, `1001` timed out, `1008` insufficient balance, `1026` enhanced prompt failed the content safety check, `1027` generated image failed the content safety check. See [Error Codes](https://platform.minimax.io/docs/api-reference/errorcode) for the full list."
+                "description": "Error code for this image. Common values: `1000` generation failed, `1001` timed out, `1008` insufficient balance, `1026` enhanced prompt failed the content safety check, `1027` generated image failed the content safety check."
               },
               "message": {
                 "type": "string",
@@ -463,7 +458,7 @@
           },
           "message": {
             "type": "string",
-            "description": "Error detail; the trailing parenthesis holds the internal error code (e.g. `... (2013)`). See [Error Codes](https://platform.minimax.io/docs/api-reference/errorcode)."
+            "description": "Error detail; the trailing parenthesis holds the internal error code (e.g. `... (2013)`)."
           },
           "http_code": {
             "type": "string",
@@ -480,7 +475,7 @@
         "properties": {
           "image_url": {
             "type": "string",
-            "description": "Image location. Supported: a public URL; `mm_file://{file_id}` (reference an uploaded file, obtained by calling [File Upload](https://platform.minimax.io/docs/api-reference/file-management-upload) with `purpose` set to `image_generation_input`); a `data:image/<format>;base64,<Base64>` data URI (`<format>` lowercase)."
+            "description": "Image location. Supported: a public URL; `mm_file://{file_id}`; a `data:image/<format>;base64,<Base64>` data URI (`<format>` lowercase)."
           }
         }
       },
@@ -585,7 +580,7 @@
           },
           "code": {
             "type": "string",
-            "description": "Error code for this image. Common values: `1000` generation failed, `1001` timed out, `1008` insufficient balance, `1026` enhanced prompt failed the content safety check, `1027` generated image failed the content safety check. See [Error Codes](https://platform.minimax.io/docs/api-reference/errorcode) for the full list."
+            "description": "Error code for this image. Common values: `1000` generation failed, `1001` timed out, `1008` insufficient balance, `1026` enhanced prompt failed the content safety check, `1027` generated image failed the content safety check."
           },
           "message": {
             "type": "string",
@@ -697,7 +692,7 @@
           "size": {
             "type": "string",
             "default": "auto",
-            "description": "Output image size, default `auto`; see [Output Size](https://platform.minimax.io/docs/guides/image-generation#output-size). Use one of two forms:\n\n- `WIDTHxHEIGHT`: set the width and height directly, e.g. `2720x1536`; both are positive integers. The area (width × height) must be between 655,360 and 20,000,000 pixels and the aspect ratio between 1:3 and 3:1, bounds inclusive; otherwise 400 is returned, and the size is never scaled or rounded. In this form, do not set `aspect_ratio` or `area` (not even to `auto`); otherwise 400 is returned\n- `auto` or omitted: width and height are determined by `aspect_ratio` (default `auto`) and `area` (default `4K`); either can be set on its own"
+            "description": "Output image size, default `auto`. Use one of two forms:\n\n- `WIDTHxHEIGHT`: set the width and height directly, e.g. `2720x1536`; both are positive integers. The area (width × height) must be between 655,360 and 20,000,000 pixels and the aspect ratio between 1:3 and 3:1, bounds inclusive; otherwise 400 is returned, and the size is never scaled or rounded. In this form, do not set `aspect_ratio` or `area` (not even to `auto`); otherwise 400 is returned\n- `auto` or omitted: width and height are determined by `aspect_ratio` (default `auto`) and `area` (default `4K`); either can be set on its own"
           },
           "aspect_ratio": {
             "type": "string",
@@ -748,7 +743,7 @@
           "stream": {
             "type": "boolean",
             "default": false,
-            "description": "Whether to stream results, default `false`. When enabled, the response is `text/event-stream` (SSE), and only `response_format` = `url` is supported:\n\n- One event is pushed as each image finishes: `image_edit.partial_succeeded` on success, `image_edit.partial_failed` on failure. Events are pushed in completion order; use `image_index` to match images\n- `image_edit.completed` is pushed after all images finish, with `usage` and `request_id`\n- After the response headers are sent, an `error` event is pushed if all images fail or the request fails before generation is submitted\n- Errors before the response headers are sent (invalid parameters, authentication, rate limiting, insufficient balance, etc.) are returned as regular HTTP errors, the same as non-streaming calls; check the HTTP status code before parsing SSE\n\nSee [Streaming Events](https://platform.minimax.io/docs/api-reference/image-generation-h3-streaming) for event structures."
+            "description": "Whether to stream results, default `false`. When enabled, the response is `text/event-stream` (SSE), and only `response_format` = `url` is supported:\n\n- One event is pushed as each image finishes: `image_edit.partial_succeeded` on success, `image_edit.partial_failed` on failure. Events are pushed in completion order; use `image_index` to match images\n- `image_edit.completed` is pushed after all images finish, with `usage` and `request_id`\n- After the response headers are sent, an `error` event is pushed if all images fail or the request fails before generation is submitted\n- Errors before the response headers are sent (invalid parameters, authentication, rate limiting, insufficient balance, etc.) are returned as regular HTTP errors, the same as non-streaming calls; check the HTTP status code before parsing SSE"
           },
           "output_compression": {
             "type": "integer",
@@ -756,11 +751,6 @@
             "maximum": 100,
             "default": 95,
             "description": "Compression quality, range [0, 100], default 95; higher values give better quality and larger files. Only applies to `jpeg` / `webp` and is ignored for `png`; values outside the range return 400."
-          },
-          "aigc_watermark": {
-            "type": "boolean",
-            "default": false,
-            "description": "Whether to add a visible AIGC watermark to the image, default `false`. The implicit AIGC identifier (written into the image file metadata) is added for compliance and is not controlled by this parameter."
           }
         }
       }

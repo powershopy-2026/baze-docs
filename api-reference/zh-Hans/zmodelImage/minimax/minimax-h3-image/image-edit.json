@@ -46,7 +46,7 @@
         },
         "responses": {
           "200": {
-            "description": "`stream` 为 `false`（默认）时返回 `application/json`。`stream` 为 `true` 时返回 `text/event-stream`（SSE），每个事件的 `data` 为 JSON，结构见 `text/event-stream` 的响应定义，事件说明与完整示例见[流式响应事件](https://platform.minimax.cn/docs/api-reference/image-generation-h3-streaming)。",
+            "description": "`stream` 为 `false`（默认）时返回 `application/json`。`stream` 为 `true` 时返回 `text/event-stream`（SSE），每个事件的 `data` 为 JSON，结构见 `text/event-stream` 的响应定义。",
             "content": {
               "application/json": {
                 "schema": {
@@ -204,7 +204,7 @@
           "size": {
             "type": "string",
             "default": "auto",
-            "description": "输出图片尺寸，默认 `auto`，详见[输出尺寸](https://platform.minimax.cn/docs/guides/image-generation#输出尺寸)。两种写法二选一：\n\n- `宽x高`：直接指定宽高，如 `2720x1536`，宽、高为正整数。面积（宽 × 高）在 655,360 ~ 20,000,000 像素之间，宽高比在 1:3 ~ 3:1 之间，均含边界；不满足时返回 400，不会自动缩放或取整。此时不能再传 `aspect_ratio` 或 `area`（传 `auto` 也不行），否则返回 400\n- `auto` 或不传：宽高由 `aspect_ratio`（默认 `auto`）和 `area`（默认 `4K`）决定，两者都可以单独传"
+            "description": "输出图片尺寸，默认 `auto`。两种写法二选一：\n\n- `宽x高`：直接指定宽高，如 `2720x1536`，宽、高为正整数。面积（宽 × 高）在 655,360 ~ 20,000,000 像素之间，宽高比在 1:3 ~ 3:1 之间，均含边界；不满足时返回 400，不会自动缩放或取整。此时不能再传 `aspect_ratio` 或 `area`（传 `auto` 也不行），否则返回 400\n- `auto` 或不传：宽高由 `aspect_ratio`（默认 `auto`）和 `area`（默认 `4K`）决定，两者都可以单独传"
           },
           "aspect_ratio": {
             "type": "string",
@@ -255,7 +255,7 @@
           "stream": {
             "type": "boolean",
             "default": false,
-            "description": "是否流式输出，默认 `false`。开启后响应为 `text/event-stream`（SSE），仅支持 `response_format` 为 `url`：\n\n- 每张图片处理完推送一个事件：成功为 `image_edit.partial_succeeded`，失败为 `image_edit.partial_failed`。事件按完成先后推送，用 `image_index` 对应张序\n- 全部结束后推送 `image_edit.completed`，包含 `usage` 和 `request_id`\n- 响应头返回后，全部图片失败或提交生成前失败时推送 `error` 事件\n- 响应头返回前的错误（参数错误、鉴权失败、限流、余额不足等）仍以普通 HTTP 错误返回，与非流式相同；请先检查 HTTP 状态码，再按 SSE 解析\n\n事件结构见[流式响应事件](https://platform.minimax.cn/docs/api-reference/image-generation-h3-streaming)。"
+            "description": "是否流式输出，默认 `false`。开启后响应为 `text/event-stream`（SSE），仅支持 `response_format` 为 `url`：\n\n- 每张图片处理完推送一个事件：成功为 `image_edit.partial_succeeded`，失败为 `image_edit.partial_failed`。事件按完成先后推送，用 `image_index` 对应张序\n- 全部结束后推送 `image_edit.completed`，包含 `usage` 和 `request_id`\n- 响应头返回后，全部图片失败或提交生成前失败时推送 `error` 事件\n- 响应头返回前的错误（参数错误、鉴权失败、限流、余额不足等）仍以普通 HTTP 错误返回，与非流式相同；请先检查 HTTP 状态码，再按 SSE 解析"
           },
           "output_compression": {
             "type": "integer",
@@ -263,11 +263,6 @@
             "maximum": 100,
             "default": 95,
             "description": "压缩质量，取值范围 [0, 100]，默认 95，数值越大画质越高、文件越大。仅对 `jpeg` / `webp` 生效，输出 `png` 时忽略；超出取值范围返回 400。"
-          },
-          "aigc_watermark": {
-            "type": "boolean",
-            "default": false,
-            "description": "是否在图片上添加可见的 AIGC 标识水印，默认 `false`。AIGC 隐式标识（写在图片文件的元数据中）按合规要求写入，不受该参数控制。"
           }
         },
         "example": {
@@ -367,7 +362,7 @@
             "properties": {
               "code": {
                 "type": "string",
-                "description": "单张失败的错误码。常见取值：`1000` 生成失败，`1001` 等待超时，`1008` 余额不足，`1026` 增强后的 prompt 未通过内容安全检查，`1027` 生成的图片未通过内容安全检查。完整列表见[错误码查询列表](https://platform.minimax.cn/docs/api-reference/errorcode)。"
+                "description": "单张失败的错误码。常见取值：`1000` 生成失败，`1001` 等待超时，`1008` 余额不足，`1026` 增强后的 prompt 未通过内容安全检查，`1027` 生成的图片未通过内容安全检查。"
               },
               "message": {
                 "type": "string",
@@ -463,7 +458,7 @@
           },
           "message": {
             "type": "string",
-            "description": "错误详情，结尾括号内为内部错误码（如 `... (2013)`），可查看[错误码查询列表](https://platform.minimax.cn/docs/api-reference/errorcode)。"
+            "description": "错误详情，结尾括号内为内部错误码（如 `... (2013)`）。"
           },
           "http_code": {
             "type": "string",
@@ -480,7 +475,7 @@
         "properties": {
           "image_url": {
             "type": "string",
-            "description": "图片地址,支持:公网 URL;`mm_file://{file_id}`(引用已上传文件,file_id 通过[文件上传](https://platform.minimax.cn/docs/api-reference/file-management-upload)接口以 `purpose` 为 `image_generation_input` 上传获得);`data:image/<格式>;base64,<Base64>` data URI(`<格式>` 小写)。"
+            "description": "图片地址,支持:公网 URL;`mm_file://{file_id}`;`data:image/<格式>;base64,<Base64>` data URI(`<格式>` 小写)。"
           }
         }
       },
@@ -585,7 +580,7 @@
           },
           "code": {
             "type": "string",
-            "description": "单张失败的错误码。常见取值：`1000` 生成失败，`1001` 等待超时，`1008` 余额不足，`1026` 增强后的 prompt 未通过内容安全检查，`1027` 生成的图片未通过内容安全检查。完整列表见[错误码查询列表](https://platform.minimax.cn/docs/api-reference/errorcode)。"
+            "description": "单张失败的错误码。常见取值：`1000` 生成失败，`1001` 等待超时，`1008` 余额不足，`1026` 增强后的 prompt 未通过内容安全检查，`1027` 生成的图片未通过内容安全检查。"
           },
           "message": {
             "type": "string",
@@ -697,7 +692,7 @@
           "size": {
             "type": "string",
             "default": "auto",
-            "description": "输出图片尺寸，默认 `auto`，详见[输出尺寸](https://platform.minimax.cn/docs/guides/image-generation#输出尺寸)。两种写法二选一：\n\n- `宽x高`：直接指定宽高，如 `2720x1536`，宽、高为正整数。面积（宽 × 高）在 655,360 ~ 20,000,000 像素之间，宽高比在 1:3 ~ 3:1 之间，均含边界；不满足时返回 400，不会自动缩放或取整。此时不能再传 `aspect_ratio` 或 `area`（传 `auto` 也不行），否则返回 400\n- `auto` 或不传：宽高由 `aspect_ratio`（默认 `auto`）和 `area`（默认 `4K`）决定，两者都可以单独传"
+            "description": "输出图片尺寸，默认 `auto`。两种写法二选一：\n\n- `宽x高`：直接指定宽高，如 `2720x1536`，宽、高为正整数。面积（宽 × 高）在 655,360 ~ 20,000,000 像素之间，宽高比在 1:3 ~ 3:1 之间，均含边界；不满足时返回 400，不会自动缩放或取整。此时不能再传 `aspect_ratio` 或 `area`（传 `auto` 也不行），否则返回 400\n- `auto` 或不传：宽高由 `aspect_ratio`（默认 `auto`）和 `area`（默认 `4K`）决定，两者都可以单独传"
           },
           "aspect_ratio": {
             "type": "string",
@@ -748,7 +743,7 @@
           "stream": {
             "type": "boolean",
             "default": false,
-            "description": "是否流式输出，默认 `false`。开启后响应为 `text/event-stream`（SSE），仅支持 `response_format` 为 `url`：\n\n- 每张图片处理完推送一个事件：成功为 `image_edit.partial_succeeded`，失败为 `image_edit.partial_failed`。事件按完成先后推送，用 `image_index` 对应张序\n- 全部结束后推送 `image_edit.completed`，包含 `usage` 和 `request_id`\n- 响应头返回后，全部图片失败或提交生成前失败时推送 `error` 事件\n- 响应头返回前的错误（参数错误、鉴权失败、限流、余额不足等）仍以普通 HTTP 错误返回，与非流式相同；请先检查 HTTP 状态码，再按 SSE 解析\n\n事件结构见[流式响应事件](https://platform.minimax.cn/docs/api-reference/image-generation-h3-streaming)。"
+            "description": "是否流式输出，默认 `false`。开启后响应为 `text/event-stream`（SSE），仅支持 `response_format` 为 `url`：\n\n- 每张图片处理完推送一个事件：成功为 `image_edit.partial_succeeded`，失败为 `image_edit.partial_failed`。事件按完成先后推送，用 `image_index` 对应张序\n- 全部结束后推送 `image_edit.completed`，包含 `usage` 和 `request_id`\n- 响应头返回后，全部图片失败或提交生成前失败时推送 `error` 事件\n- 响应头返回前的错误（参数错误、鉴权失败、限流、余额不足等）仍以普通 HTTP 错误返回，与非流式相同；请先检查 HTTP 状态码，再按 SSE 解析"
           },
           "output_compression": {
             "type": "integer",
@@ -756,11 +751,6 @@
             "maximum": 100,
             "default": 95,
             "description": "压缩质量，取值范围 [0, 100]，默认 95，数值越大画质越高、文件越大。仅对 `jpeg` / `webp` 生效，输出 `png` 时忽略；超出取值范围返回 400。"
-          },
-          "aigc_watermark": {
-            "type": "boolean",
-            "default": false,
-            "description": "是否在图片上添加可见的 AIGC 标识水印，默认 `false`。AIGC 隐式标识（写在图片文件的元数据中）按合规要求写入，不受该参数控制。"
           }
         }
       }
