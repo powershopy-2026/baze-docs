@@ -307,6 +307,13 @@
               "gpt-6-sol",
               "gpt-6.2-astra",
               "gpt-6.2-sol",
+              "gpt-5.6-luna",
+              "gpt-6",
+              "gpt-6-astra",
+              "gpt-6.1-sol",
+              "gpt-6.1-terra",
+              "gpt-6.3-astra",
+              "codex-auto-review",
               "gemini-3.5-flash"
             ],
             "description": "模型 ID。识图、OCR、工具调用和推理能力因模型而异。",
@@ -911,9 +918,11 @@
               "minimal",
               "low",
               "medium",
-              "high"
+              "high",
+              "xhigh",
+              "max"
             ],
-            "description": "思考强度档位。`none` 表示关闭思考；`medium` 平衡速度与深度；`high` 侧重复杂问题。"
+            "description": "思考强度档位。`none` 表示关闭思考；`medium` 平衡速度与深度；`high` 侧重复杂问题。GPT-5.6 与 GPT-6 系列在上游渠道开放时支持 `xhigh` 与 `max`，传入模型不支持的档位可能导致上游渠道报错。"
           },
           "summary": {
             "type": "string",
