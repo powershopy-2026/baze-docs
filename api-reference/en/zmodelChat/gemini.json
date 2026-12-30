@@ -32,14 +32,22 @@
             "in": "path",
             "required": true,
             "example": "gemini-3.5-flash",
-            "description": "Use the model ID without a `models/` prefix. All four models support vision and reasoning.",
+            "description": "Use the model ID without a `models/` prefix. All listed models support vision and reasoning.",
             "schema": {
               "type": "string",
               "enum": [
                 "gemini-3.5-flash",
+                "gemini-3.5-flash-lite",
+                "gemini-3-flash",
+                "gemini-3.1-flash-lite",
                 "gemini-3.1-pro",
+                "gemini-3.6-flash",
+                "gemini-3.7-flash",
                 "gemini-3.8-flash",
-                "gemini-4-hydrogen"
+                "gemini-4-argon",
+                "gemini-4-carbon",
+                "gemini-4-hydrogen",
+                "gemini-4-neon"
               ],
               "default": "gemini-3.5-flash"
             }
